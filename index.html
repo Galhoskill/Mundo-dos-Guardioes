@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07140f">
 <title>Mundo dos Guardiões — Edição Suprema 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#ffd66b;--cyan:#6ef3ff;--glass:rgba(7,18,16,.82);--line:rgba(255,255,255,.2)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -28,11 +29,11 @@ body{touch-action:none}canvas{display:block;width:100%;height:100%;outline:0}
 #objective{position:absolute;top:calc(88px + env(safe-area-inset-top));left:12px;padding:8px 11px;max-width:225px;font-size:11px;color:#e8f2e9}
 #objective b{color:var(--gold);display:block;font-size:10px;letter-spacing:1px;margin-bottom:3px}
 #timeBadge{position:absolute;top:calc(58px + env(safe-area-inset-top));right:112px;padding:5px 10px;font-size:11px;font-weight:700;color:#ffe6a5}
-#bottomLeft{position:absolute;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));width:140px;height:140px;pointer-events:auto}
-#stickBase{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffffff12,#07140f88);border:1px solid #ffffff38;box-shadow:inset 0 0 22px #0007}
-#stick{position:absolute;width:58px;height:58px;border-radius:50%;left:41px;top:41px;background:linear-gradient(145deg,#d8f0db,#6c9c84);border:2px solid #fff9;box-shadow:0 5px 18px #0009}
+#bottomLeft{position:absolute;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));width:140px;height:140px;pointer-events:auto;touch-action:none}
+#stickBase{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffffff12,#07140f88);border:1px solid #ffffff38;box-shadow:inset 0 0 22px #0007;touch-action:none}
+#stick{position:absolute;width:58px;height:58px;border-radius:50%;left:41px;top:41px;background:linear-gradient(145deg,#d8f0db,#6c9c84);border:2px solid #fff9;box-shadow:0 5px 18px #0009;pointer-events:none}
 #actions{position:absolute;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,62px);gap:9px;pointer-events:auto;align-items:end}
-.action{width:62px;height:62px;border-radius:50%;border:1px solid #ffffff65;background:radial-gradient(circle at 35% 25%,#557e69,#102c22 72%);color:white;font-weight:800;font-size:10px;box-shadow:0 5px 18px #0009;cursor:pointer}
+.action{width:62px;height:62px;border-radius:50%;border:1px solid #ffffff65;background:radial-gradient(circle at 35% 25%,#557e69,#102c22 72%);color:white;font-weight:800;font-size:10px;box-shadow:0 5px 18px #0009;cursor:pointer;touch-action:none}
 .action.primary{width:76px;height:76px;grid-row:span 2;border-color:#ffe19a;background:radial-gradient(circle at 35% 25%,#d9a84d,#513b1d 75%);font-size:12px}
 .action.build{border-color:#8ef5ff;background:radial-gradient(circle at 35% 25%,#2d7d8a,#0e2c33 72%)}
 .action:active,.iconBtn:active{transform:scale(.93);filter:brightness(1.25)}
@@ -43,11 +44,9 @@ body{touch-action:none}canvas{display:block;width:100%;height:100%;outline:0}
 #startCard h1{font-size:clamp(26px,7vw,42px);line-height:1.05;margin:8px 0;color:#f4e6b8;text-shadow:0 4px 20px #000}
 #startCard p{color:#d2e0d5;font-size:13px;line-height:1.55}
 #startCard button,.menuBtn{border:1px solid #ffe6a5;border-radius:12px;padding:13px 22px;background:linear-gradient(135deg,#d7a84f,#785326);color:#1a160c;font-weight:900;font-size:14px;cursor:pointer;margin-top:6px}
-.modal{position:absolute;inset:0;background:#020906de;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto;z-index:25}
+.modal{position:absolute;inset:0;background:#020906de;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto;z-index:25;overflow-y:auto}
 .modal .panel{width:min(440px,100%);padding:20px}
 .modal h2{margin:0 0 12px;color:var(--gold)}
-.settingRow{display:flex;justify-content:space-between;align-items:center;margin:13px 0;font-size:13px}
-select{background:#10271f;color:#fff;border:1px solid #ffffff44;border-radius:8px;padding:7px}
 .gridItems{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
 .item{border:1px solid #ffffff28;background:#ffffff0d;border-radius:10px;padding:10px 6px;text-align:center;font-size:11px}
 .item strong{display:block;font-size:22px;margin-bottom:4px}
@@ -55,6 +54,55 @@ select{background:#10271f;color:#fff;border:1px solid #ffffff44;border-radius:8p
 #minimap{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;border:2px solid #ffffff70;background:#10251bcc;overflow:hidden;box-shadow:0 4px 14px #0008}
 #mapCanvas{width:100%;height:100%}
 #hint{position:absolute;bottom:calc(168px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:10px;color:#e9f1e8;background:#07140fa8;padding:6px 12px;border-radius:20px;white-space:nowrap}
+
+/* --- ESTILO MINECRAFT PARA OPÇÕES E CONTROLES --- */
+#settings{
+  font-family:'VT323',monospace;
+  background-color:rgba(15,15,15,.92);
+  background-image:
+    linear-gradient(45deg,#141414 25%,transparent 25%),
+    linear-gradient(-45deg,#141414 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#141414 75%),
+    linear-gradient(-45deg,transparent 75%,#141414 75%);
+  background-size:32px 32px;
+  background-position:0 0,0 16px,16px -16px,-16px 0;
+}
+.mc-container{width:100%;max-width:660px;text-align:center;margin:auto}
+.mc-title{font-size:36px;letter-spacing:1px;margin-bottom:20px;text-shadow:3px 3px 0 #3f3f3f;color:#fff}
+.mc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.mc-full-row{grid-column:span 2}
+.mc-btn{
+  font-family:'VT323',monospace;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;
+  background-color:#727272;border:2px solid #000;
+  box-shadow:inset 3px 3px 0 #a8a8a8,inset -3px -3px 0 #4b4b4b;
+  padding:8px 14px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;height:46px;width:100%
+}
+.mc-btn:hover{background-color:#7e88bf;color:#ffffa0;text-shadow:2px 2px 0 #3f3f28;box-shadow:inset 3px 3px 0 #bdc6ff,inset -3px -3px 0 #4e5685}
+.mc-btn:active{box-shadow:inset 3px 3px 0 #4b4b4b,inset -3px -3px 0 #a8a8a8;transform:translateY(1px)}
+.mc-slider-wrapper{
+  position:relative;background-color:#000;border:2px solid #000;
+  box-shadow:inset 2px 2px 0 #333,inset -2px -2px 0 #555;height:46px;display:flex;align-items:center;justify-content:center
+}
+.mc-slider-label{position:absolute;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;pointer-events:none;z-index:2}
+input[type="range"].mc-slider{-webkit-appearance:none;appearance:none;width:100%;height:100%;background:transparent;cursor:pointer;z-index:1;margin:0}
+input[type="range"].mc-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:42px;background-color:#727272;border:2px solid #000;
+  box-shadow:inset 2px 2px 0 #a8a8a8,inset -2px -2px 0 #4b4b4b
+}
+input[type="range"].mc-slider:hover::-webkit-slider-thumb{background-color:#7e88bf;box-shadow:inset 2px 2px 0 #bdc6ff,inset -2px -2px 0 #4e5685}
+input[type="range"].mc-slider::-moz-range-thumb{
+  width:18px;height:42px;border-radius:0;background-color:#727272;border:2px solid #000;
+  box-shadow:inset 2px 2px 0 #a8a8a8,inset -2px -2px 0 #4b4b4b
+}
+.mc-done-btn{width:60%;margin:8px auto 0 auto}
+.key-row{display:flex;justify-content:space-between;align-items:center;background:#00000088;border:2px solid #333;padding:6px 12px;margin:6px 0;font-size:21px}
+.key-bind-btn{width:140px;height:36px;font-size:20px}
+
+@media(max-width:560px){
+  .mc-grid{grid-template-columns:1fr}
+  .mc-full-row{grid-column:span 1}
+  .mc-done-btn{width:100%}
+}
 @media(min-width:800px){#bottomLeft{width:155px;height:155px}#stick{left:48px;top:48px}#actions{right:28px;bottom:28px}.action{width:70px;height:70px}.action.primary{width:84px;height:84px}}
 </style>
 </head>
@@ -72,7 +120,7 @@ select{background:#10271f;color:#fff;border:1px solid #ffffff44;border-radius:8p
   <div id="topRight">
     <button class="iconBtn" id="camBtn" aria-label="Câmera">🎥</button>
     <button class="iconBtn" id="bagBtn" aria-label="Mochila">🎒</button>
-    <button class="iconBtn" id="pauseBtn" aria-label="Pausar">⚙️</button>
+    <button class="iconBtn" id="pauseBtn" aria-label="Opções">⚙️</button>
   </div>
   <div id="objective" class="panel"><b>MISSÃO ATUAL</b><span id="questText">Colete 5 cristais e corte 3 árvores para construir.</span></div>
   <div id="minimap"><canvas id="mapCanvas" width="184" height="184"></canvas></div>
@@ -97,16 +145,47 @@ select{background:#10271f;color:#fff;border:1px solid #ffffff44;border-radius:8p
   </div>
 </div>
 
+<!-- MENU DE OPÇÕES ESTILO MINECRAFT INTEGRADO AO JOGO -->
 <div id="settings" class="modal">
- <div class="panel">
-  <h2>Configurações</h2>
-  <div class="settingRow"><span>Qualidade gráfica</span><select id="quality"><option value="low">Economia</option><option value="medium" selected>Equilibrada</option><option value="high">Ultra 3D</option></select></div>
-  <div class="settingRow"><span>Efeitos Sonoros (Sintetizador)</span><select id="sound"><option value="on" selected>Ligado</option><option value="off">Desligado</option></select></div>
-  <div class="settingRow"><span>Mostrar dicas</span><select id="tips"><option value="on" selected>Sim</option><option value="off">Não</option></select></div>
-  <button class="menuBtn" id="resumeBtn" style="width:100%">VOLTAR AO JOGO</button>
- </div>
+  <div class="mc-container" id="mcMainOptions">
+    <h1 class="mc-title">Opções</h1>
+    <div class="mc-grid">
+      <div class="mc-slider-wrapper">
+        <span class="mc-slider-label" id="fov-label">FOV: Normal</span>
+        <input type="range" min="45" max="110" value="62" class="mc-slider" id="fov-slider">
+      </div>
+      <button class="mc-btn" id="btn-difficulty">Dificuldade: Normal</button>
+      <div class="mc-slider-wrapper">
+        <span class="mc-slider-label" id="vol-label">Volume Geral: 100%</span>
+        <input type="range" min="0" max="100" value="100" class="mc-slider" id="vol-slider">
+      </div>
+      <button class="mc-btn" id="btn-graphics">Gráficos: Detalhados</button>
+      <button class="mc-btn" id="btn-skin">Cor da Armadura: Verde</button>
+      <button class="mc-btn" id="btn-sens">Sensibilidade: 100%</button>
+      <button class="mc-btn" id="btn-controls">Controles...</button>
+      <button class="mc-btn" id="btn-tips">Dicas na Tela: SIM</button>
+      <button class="mc-btn" id="btn-time">Ciclo Solar: Ativo</button>
+      <button class="mc-btn" id="btn-respawn">Voltar ao Acampamento</button>
+    </div>
+    <button class="mc-btn mc-done-btn" id="resumeBtn">Concluído</button>
+  </div>
+
+  <!-- SUBMENU DE CONTROLES (REMAPPABLE KEYS + TOUCH) -->
+  <div class="mc-container" id="mcControlsMenu" style="display:none">
+    <h1 class="mc-title">Controles</h1>
+    <div class="mc-grid">
+      <button class="mc-btn" id="btn-touch-mode">Controles Toque: Visível</button>
+      <button class="mc-btn" id="btn-invert-y">Inverter Câmera Y: NÃO</button>
+    </div>
+    <div id="keybindsList"></div>
+    <div class="mc-grid" style="margin-top:14px">
+      <button class="mc-btn" id="btn-reset-keys">Redefinir Teclas</button>
+      <button class="mc-btn" id="btn-back-options">Voltar</button>
+    </div>
+  </div>
 </div>
 
+<!-- MOCHILA & CRAFTING -->
 <div id="inventory" class="modal">
  <div class="panel">
   <h2>Mochila & Criação (Crafting)</h2>
@@ -128,30 +207,32 @@ select{background:#10271f;color:#fff;border:1px solid #ffffff44;border-radius:8p
 <script type="module">
 import * as THREE from 'three';
 
-// --- SINTETIZADOR DE ÁUDIO WEB AUDIO API (SEM ARQUIVOS EXTERNOS) ---
-let audioEnabled = true;
+// --- SINTETIZADOR DE ÁUDIO COM CONTROLE REAL DE VOLUME ---
+let masterVolume = 1.0;
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let actx = null;
 function playSfx(type){
-  if(!audioEnabled) return;
+  if(masterVolume <= 0.01) return;
   if(!actx) actx = new AudioCtx();
   if(actx.state === 'suspended') actx.resume();
   const now = actx.currentTime;
   const osc = actx.createOscillator();
   const gain = actx.createGain();
   osc.connect(gain); gain.connect(actx.destination);
-  if(type==='swing'){osc.type='triangle';osc.frequency.setValueAtTime(280,now);osc.frequency.exponentialRampToValueAtTime(75,now+.14);gain.gain.setValueAtTime(.18,now);gain.gain.exponentialRampToValueAtTime(.01,now+.15);osc.start(now);osc.stop(now+.15);}
-  else if(type==='hit'){osc.type='sawtooth';osc.frequency.setValueAtTime(140,now);osc.frequency.exponentialRampToValueAtTime(45,now+.18);gain.gain.setValueAtTime(.25,now);gain.gain.exponentialRampToValueAtTime(.01,now+.18);osc.start(now);osc.stop(now+.18);}
-  else if(type==='pickup'){osc.type='sine';osc.frequency.setValueAtTime(520,now);osc.frequency.setValueAtTime(780,now+.08);gain.gain.setValueAtTime(.16,now);gain.gain.exponentialRampToValueAtTime(.01,now+.22);osc.start(now);osc.stop(now+.22);}
-  else if(type==='build'){osc.type='square';osc.frequency.setValueAtTime(190,now);osc.frequency.setValueAtTime(260,now+.07);gain.gain.setValueAtTime(.14,now);gain.gain.exponentialRampToValueAtTime(.01,now+.16);osc.start(now);osc.stop(now+.16);}
-  else if(type==='skill'){osc.type='sine';osc.frequency.setValueAtTime(300,now);osc.frequency.exponentialRampToValueAtTime(920,now+.35);gain.gain.setValueAtTime(.22,now);gain.gain.exponentialRampToValueAtTime(.01,now+.36);osc.start(now);osc.stop(now+.36);}
+  const v = masterVolume;
+  if(type==='swing'){osc.type='triangle';osc.frequency.setValueAtTime(280,now);osc.frequency.exponentialRampToValueAtTime(75,now+.14);gain.gain.setValueAtTime(.18*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.15);osc.start(now);osc.stop(now+.15);}
+  else if(type==='hit'){osc.type='sawtooth';osc.frequency.setValueAtTime(140,now);osc.frequency.exponentialRampToValueAtTime(45,now+.18);gain.gain.setValueAtTime(.25*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.18);osc.start(now);osc.stop(now+.18);}
+  else if(type==='pickup'){osc.type='sine';osc.frequency.setValueAtTime(520,now);osc.frequency.setValueAtTime(780,now+.08);gain.gain.setValueAtTime(.16*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.22);osc.start(now);osc.stop(now+.22);}
+  else if(type==='build'){osc.type='square';osc.frequency.setValueAtTime(190,now);osc.frequency.setValueAtTime(260,now+.07);gain.gain.setValueAtTime(.14*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.16);osc.start(now);osc.stop(now+.16);}
+  else if(type==='skill'){osc.type='sine';osc.frequency.setValueAtTime(300,now);osc.frequency.exponentialRampToValueAtTime(920,now+.35);gain.gain.setValueAtTime(.22*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.36);osc.start(now);osc.stop(now+.36);}
+  else if(type==='click'){osc.type='square';osc.frequency.setValueAtTime(420,now);gain.gain.setValueAtTime(.12*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.06);osc.start(now);osc.stop(now+.06);}
 }
 
 // --- CONFIGURAÇÃO DE CENA E RENDERIZADOR ---
 const root=document.getElementById('game');
 const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const renderer=new THREE.WebGLRenderer({antialias:!isMobile,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.5:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.35:2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -175,7 +256,7 @@ sun.shadow.bias=-.0003;scene.add(sun);
 
 const mat=(color,roughness=.85,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 
-// --- FUNÇÃO DE ALTURA DO TERRENO REAL ---
+// --- TERRENO PROCEDURAL COM BIOMAS ---
 function getTerrainHeight(x,z){
   const distFromCenter = Math.hypot(x,z);
   const flatten = Math.min(1, Math.max(0, (distFromCenter - 10) / 18));
@@ -199,7 +280,7 @@ terrainGeo.computeVertexNormals();
 const terrain=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));
 terrain.receiveShadow=true;scene.add(terrain);
 
-// --- PERSONAGEM GUARDIÃO ARTICULADO + TOCHA ---
+// --- PERSONAGEM GUARDIÃO ---
 const player=new THREE.Group();scene.add(player);
 const skin=mat(0xd7b48a),armor=mat(0x2a5c4c,.5,.2),gold=mat(0xebc060,.3,.55),dark=mat(0x222d29),eye=mat(0x101c19,.2);
 function sphere(parent,r,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
@@ -219,408 +300,4 @@ const sword=new THREE.Group();player.add(sword);
 const blade=box(sword,.12,1.05,.12,gold,.72,1.3,.05);
 box(sword,.38,.1,.16,dark,.72,.85,.05);sword.rotation.z=-.2;
 
-const torchLight=new THREE.PointLight(0xffaa44,0,18);
-torchLight.position.set(0,2.2,0.5);player.add(torchLight);
-player.position.set(0,getTerrainHeight(0,8),8);
-
-// --- COMPANHEIRO LOBO GUARDIÃO ---
-const wolf=new THREE.Group();scene.add(wolf);
-const wolfFur=mat(0xdce4e8,.7),wolfDark=mat(0x47555e);
-box(wolf,.48,.48,.95,wolfFur,0,.55,0);
-box(wolf,.38,.38,.42,wolfFur,0,.82,.52);
-box(wolf,.22,.18,.28,wolfDark,0,.76,.78);
-box(wolf,.1,.22,.08,wolfDark,-.13,1.08,.45);box(wolf,.1,.22,.08,wolfDark,.13,1.08,.45);
-const wolfTail=box(wolf,.12,.12,.45,wolfFur,0,.68,-.6);wolfTail.rotation.x=.4;
-for(let sx of [-.16,.16])for(let sz of [-.32,.32])box(wolf,.12,.38,.12,wolfDark,sx,.2,sz);
-wolf.position.set(2,getTerrainHeight(2,8),8);
-
-// --- RECURSOS DESTRUTÍVEIS: ÁRVORES E ROCHAS ---
-const trunkMat=mat(0x59402b),leafMats=[mat(0x28583a),mat(0x376d42),mat(0x477c49),mat(0x244b36)];
-const resources=[];
-function makeTree(x,z,scale=1){
-  const y=getTerrainHeight(x,z);
-  const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.32,2.5,7),trunkMat);trunk.position.y=1.25;trunk.castShadow=true;g.add(trunk);
-  for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.4-j*.18,2.3,7),leafMats[(Math.random()*leafMats.length)|0]);crown.position.y=2.55+j*.65;crown.castShadow=true;g.add(crown);}
-  scene.add(g);resources.push({group:g,type:'tree',hp:3,alive:true});
-}
-for(let i=0;i<190;i++){
-  let x=(Math.random()-.5)*190,z=(Math.random()-.5)*220;
-  if(Math.hypot(x,z)>12 && Math.hypot(x-45,z+65)>45) makeTree(x,z,.75+Math.random()*.75);
-}
-
-const rockMat=mat(0x7a8078,.9);
-for(let i=0;i<75;i++){
-  let x=(Math.random()-.5)*180,z=(Math.random()-.5)*210;
-  if(Math.hypot(x,z)<10) continue;
-  const y=getTerrainHeight(x,z);
-  const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.65+Math.random()*.6,0),rockMat);
-  r.position.set(x,y+.35,z);r.rotation.set(Math.random(),Math.random(),Math.random());r.scale.y=.75;r.castShadow=true;r.receiveShadow=true;
-  scene.add(r);resources.push({group:r,type:'rock',hp:3,alive:true});
-}
-
-// --- PARTÍCULAS DE IMPACTO E CONSTRUÇÃO ---
-const fxParticles=[];
-function spawnBurst(pos,color,count=12){
-  const geo=new THREE.BoxGeometry(.14,.14,.14);
-  const m=new THREE.MeshBasicMaterial({color});
-  for(let i=0;i<count;i++){
-    const p=new THREE.Mesh(geo,m);
-    p.position.copy(pos);p.position.y+=.8;
-    scene.add(p);
-    fxParticles.push({mesh:p,vel:new THREE.Vector3((Math.random()-.5)*6,2+Math.random()*4,(Math.random()-.5)*6),life:.65});
-  }
-}
-
-// --- BLOCOS CONSTRUÍVEIS (ESTILO MINECRAFT VOXEL) ---
-const builtBlocks=[];
-const blockGeo=new THREE.BoxGeometry(1.5,1.5,1.5);
-const woodBlockMat=mat(0x9e7346,.75);
-const towerMat=new THREE.MeshStandardMaterial({color:0x68d8e8,emissive:0x1b8ca0,emissiveIntensity:1.2});
-
-function placeBlock(isTower=false){
-  if(!state.running||state.paused) return;
-  if(!isTower && state.blocks<=0){toast('Sem blocos! Colete madeira (🪵) e crie na mochila.');return;}
-  const dir=new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
-  const bx=Math.round((player.position.x+dir.x*2.2)/1.5)*1.5;
-  const bz=Math.round((player.position.z+dir.z*2.2)/1.5)*1.5;
-  const by=getTerrainHeight(bx,bz)+.75;
-  const mesh=new THREE.Mesh(isTower?new THREE.BoxGeometry(1.2,3.4,1.2):blockGeo, isTower?towerMat:woodBlockMat);
-  mesh.position.set(bx,isTower?by+.95:by,bz);
-  mesh.castShadow=true;mesh.receiveShadow=true;
-  scene.add(mesh);
-  if(isTower){
-    const l=new THREE.PointLight(0x6ef3ff,2.2,24);l.position.set(bx,by+2.8,bz);scene.add(l);
-    toast('Torre de Luz construída! Ilumina e protege a área.');
-  } else {
-    state.blocks--;updateHud();toast('Bloco de madeira posicionado!');
-  }
-  builtBlocks.push(mesh);
-  spawnBurst(mesh.position,isTower?0x6ef3ff:0xc4945a,10);
-  playSfx('build');
-}
-
-// --- CRISTAIS E ERVAS COLECIONÁVEIS ---
-const pickups=[];
-const crystalMat=new THREE.MeshStandardMaterial({color:0x5de5ef,emissive:0x168b9a,emissiveIntensity:1.2,metalness:.3,roughness:.2});
-function addPickup(type,x,z){
-  const y=getTerrainHeight(x,z)+.85;
-  const g=new THREE.Group();g.position.set(x,y,z);
-  const mesh=type==='crystal'
-    ? new THREE.Mesh(new THREE.OctahedronGeometry(.48),crystalMat)
-    : new THREE.Mesh(new THREE.IcosahedronGeometry(.36),mat(0x9acb65,.5));
-  mesh.castShadow=true;g.add(mesh);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,6,20),mat(type==='crystal'?0x8bf7ff:0xc7e68a,.35,.3));
-  ring.rotation.x=Math.PI/2;g.add(ring);scene.add(g);
-  pickups.push({group:g,baseY:y,type,active:true});
-}
-for(let i=0;i<32;i++){
-  let z=(Math.random()-.5)*190,x=(Math.random()-.5)*150;
-  if(Math.hypot(x,z)<10) x+=14;
-  addPickup(i%3===0?'herb':'crystal',x,z);
-}
-
-// --- CRIATURAS HOSTIS + CHEFE TITÃ ANCESTRAL ---
-const enemies=[];
-const enemyBody=mat(0x7e4938),enemyGlow=new THREE.MeshStandardMaterial({color:0xffa45c,emissive:0x9e2a0c,emissiveIntensity:1});
-const bossBody=mat(0x3a243b,.6,.3),bossGlow=new THREE.MeshStandardMaterial({color:0xff3b5c,emissive:0xb80028,emissiveIntensity:1.4});
-
-function makeEnemy(x,z,isBoss=false){
-  const g=new THREE.Group();const y=getTerrainHeight(x,z);g.position.set(x,y,z);
-  const s=isBoss?2.3:1;g.scale.setScalar(s);
-  sphere(g,.58,isBoss?bossBody:enemyBody,0,.75,0,1,.9,1.1);
-  sphere(g,.27,isBoss?bossBody:enemyBody,0,1.32,.12,1,1,.9);
-  sphere(g,.08,isBoss?bossGlow:enemyGlow,-.13,1.38,.36);sphere(g,.08,isBoss?bossGlow:enemyGlow,.13,1.38,.36);
-  if(isBoss){box(g,.18,.6,.18,gold,-.22,1.65,.05);box(g,.18,.6,.18,gold,.22,1.65,.05);}
-  for(let side of [-1,1]){const leg=box(g,.18,.55,.2,dark,side*.27,.27,0);leg.rotation.z=side*.15;}
-  scene.add(g);
-  enemies.push({group:g,hp:isBoss?18:3,max:isBoss?18:3,alive:true,phase:Math.random()*6,attack:0,isBoss});
-}
-for(let i=0;i<14;i++) makeEnemy((Math.random()-.5)*130,(Math.random()-.5)*160,false);
-makeEnemy(0,-58,true); // Titã Ancestral ao norte
-
-// --- LAGO E PARTÍCULAS AMBIENTE ---
-const water=new THREE.Mesh(new THREE.PlaneGeometry(95,75),new THREE.MeshStandardMaterial({color:0x2d8a96,roughness:.12,metalness:.3,transparent:true,opacity:.85}));
-water.rotation.x=-Math.PI/2;water.position.set(45,-.25,-65);scene.add(water);
-
-const particleGeo=new THREE.BufferGeometry();const particleCount=320;const particlePos=new Float32Array(particleCount*3);
-for(let i=0;i<particleCount;i++){particlePos[i*3]=(Math.random()-.5)*110;particlePos[i*3+1]=1+Math.random()*16;particlePos[i*3+2]=(Math.random()-.5)*110;}
-particleGeo.setAttribute('position',new THREE.BufferAttribute(particlePos,3));
-const particles=new THREE.Points(particleGeo,new THREE.PointsMaterial({color:0xfff2b2,size:.09,transparent:true,opacity:.65}));scene.add(particles);
-
-// --- ESTADO DO JOGO ---
-const state={running:false,paused:false,hp:100,maxHp:100,stamina:100,xp:0,level:1,crystals:0,herbs:0,wood:4,stone:0,potions:2,blocks:4,atk:1,kills:0,bossDefeated:false};
-const keys={};let joy={x:0,y:0},last=performance.now(),attackCooldown=0,skillCooldown=0,dashTime=0,jumpTime=0,playerSpeed=7.6;
-let camYaw=0,camPitch=0.45,camZoom=11.5,worldTime=0.22;
-
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2100);}
-function updateHud(){
-  document.getElementById('hp').style.width=(state.hp/state.maxHp*100)+'%';
-  document.getElementById('stamina').style.width=state.stamina+'%';
-  document.getElementById('xp').style.width=(state.xp/100*100)+'%';
-  document.getElementById('hpText').textContent=`${Math.ceil(state.hp)}/${state.maxHp} VIDA`;
-  document.getElementById('xpText').textContent=`${state.xp}/100 XP`;
-  document.getElementById('level').textContent='NV. '+state.level;
-  document.getElementById('crystalCount').textContent=state.crystals;
-  document.getElementById('woodCount').textContent=state.wood;
-  document.getElementById('stoneCount').textContent=state.stone;
-  document.getElementById('herbCount').textContent=state.herbs;
-  document.getElementById('potionCount').textContent=state.potions;
-  document.getElementById('blockCount').textContent=state.blocks;
-  document.getElementById('atkStat').textContent=state.atk;
-  document.getElementById('questText').textContent=!state.bossDefeated
-    ? `Cristais: ${state.crystals} | Madeira: ${state.wood} • Derrote o Titã ao Norte!`
-    : `Lenda do Mundo! Continue explorando e construindo.`;
-}
-function gainXp(n){
-  state.xp+=n;
-  while(state.xp>=100){state.xp-=100;state.level++;state.maxHp+=20;state.hp=state.maxHp;toast('Nível '+state.level+'! Vida máxima aumentada.');}
-  updateHud();
-}
-
-// --- AÇÕES DE COMBATE, COLETA E ESQUIVA ---
-function attack(){
-  if(!state.running||state.paused||attackCooldown>0)return;
-  attackCooldown=.42;sword.rotation.x=-.95;setTimeout(()=>sword.rotation.x=0,180);
-  playSfx('swing');
-  let hitSomething=false;
-
-  // 1. Atacar criaturas
-  for(const e of enemies){
-    if(!e.alive)continue;
-    const range=e.isBoss?4.6:3.5;
-    if(e.group.position.distanceTo(player.position)<range){
-      e.hp-=state.atk;hitSomething=true;
-      playSfx('hit');
-      spawnBurst(e.group.position,0xff9a52,10);
-      const push=e.group.position.clone().sub(player.position).setY(0).normalize().multiplyScalar(e.isBoss?.3:1.2);
-      e.group.position.add(push);
-      if(e.hp<=0){
-        e.alive=false;scene.remove(e.group);state.kills++;
-        if(e.isBoss){state.bossDefeated=true;state.crystals+=10;gainXp(150);toast('TITÃ ANCESTRAL DERROTADO! +150 XP e +10 Cristais!');}
-        else{gainXp(32);toast('Criatura derrotada! +32 XP');}
-      }
-    }
-  }
-
-  // 2. Coletar Madeira e Pedra (Mineração estilo Minecraft)
-  for(const r of resources){
-    if(!r.alive)continue;
-    if(r.group.position.distanceTo(player.position)<3.3){
-      r.hp--;hitSomething=true;playSfx('hit');
-      r.group.rotation.z=.12;setTimeout(()=>{if(r.alive)r.group.rotation.z=0;},100);
-      spawnBurst(r.group.position,r.type==='tree'?0x6b8e4e:0x9aa098,8);
-      if(r.hp<=0){
-        r.alive=false;scene.remove(r.group);
-        if(r.type==='tree'){state.wood+=3;toast('+3 Madeiras coletadas! 🪵');}
-        else{state.stone+=3;toast('+3 Pedras coletadas! 🪨');}
-        updateHud();
-      }
-    }
-  }
-}
-
-function skill(){
-  if(!state.running||state.paused||skillCooldown>0)return;
-  skillCooldown=4.5;playSfx('skill');
-  const pulse=new THREE.Mesh(new THREE.RingGeometry(.7,1.2,48),new THREE.MeshBasicMaterial({color:0x6ef3ff,transparent:true,opacity:.95,side:THREE.DoubleSide}));
-  pulse.rotation.x=-Math.PI/2;pulse.position.copy(player.position);pulse.position.y+=.25;scene.add(pulse);
-  let scale=1;const anim=()=>{scale+=.2;pulse.scale.setScalar(scale);pulse.material.opacity=Math.max(0,1-(scale-1)/3.5);if(scale<4.5)requestAnimationFrame(anim);else scene.remove(pulse);};anim();
-  for(const e of enemies){
-    if(e.alive&&e.group.position.distanceTo(player.position)<6.8){
-      e.hp-=(state.atk+1);spawnBurst(e.group.position,0x6ef3ff,12);
-      if(e.hp<=0){e.alive=false;scene.remove(e.group);state.kills++;gainXp(e.isBoss?150:32);if(e.isBoss)state.bossDefeated=true;}
-    }
-  }
-  toast('Pulso dos Guardiões!');
-}
-
-function dash(){
-  if(!state.running||state.paused||dashTime>0||state.stamina<30)return;
-  state.stamina-=30;dashTime=.22;spawnBurst(player.position,0xa8ffce,8);updateHud();
-}
-function jump(){if(!state.running||state.paused||jumpTime>0)return;jumpTime=.65;}
-
-document.getElementById('attackBtn').addEventListener('pointerdown',e=>{e.preventDefault();attack();});
-document.getElementById('skillBtn').addEventListener('pointerdown',e=>{e.preventDefault();skill();});
-document.getElementById('buildBtn').addEventListener('pointerdown',e=>{e.preventDefault();placeBlock(false);});
-document.getElementById('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();dash();});
-document.getElementById('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
-
-window.addEventListener('keydown',e=>{
-  keys[e.code]=true;
-  if(e.code==='Space')jump();if(e.code==='KeyJ')attack();if(e.code==='KeyK')skill();if(e.code==='KeyB')placeBlock(false);if(e.code==='ShiftLeft')dash();
-});
-window.addEventListener('keyup',e=>keys[e.code]=false);
-
-// --- SISTEMA DE CRAFTING ---
-document.getElementById('craftSword').onclick=()=>{
-  if(state.crystals>=3){state.crystals-=3;state.atk++;blade.material=new THREE.MeshStandardMaterial({color:0x6ef3ff,emissive:0x1b9aaa,emissiveIntensity:1});updateHud();playSfx('pickup');toast('Espada Cristalina forjada! Dano: '+state.atk);}
-  else toast('Precisa de 3 cristais!');
-};
-document.getElementById('craftBlock').onclick=()=>{
-  if(state.wood>=2){state.wood-=2;state.blocks+=4;updateHud();playSfx('build');toast('+4 Blocos de Madeira criados!');}
-  else toast('Precisa de 2 madeiras!');
-};
-document.getElementById('craftTower').onclick=()=>{
-  if(state.stone>=3&&state.crystals>=2){state.stone-=3;state.crystals-=2;document.getElementById('inventory').style.display='none';state.paused=false;placeBlock(true);updateHud();}
-  else toast('Precisa de 3 pedras e 2 cristais!');
-};
-document.getElementById('craftPotion').onclick=()=>{
-  if(state.herbs>=2){state.herbs-=2;state.potions++;updateHud();playSfx('pickup');toast('Poção de Cura criada!');}
-  else toast('Precisa de 2 ervas!');
-};
-document.getElementById('usePotion').onclick=()=>{
-  if(state.potions>0&&state.hp<state.maxHp){state.potions--;state.hp=Math.min(state.maxHp,state.hp+45);updateHud();playSfx('pickup');toast('Vida restaurada (+45 HP)!');}
-  else toast('Sem poções ou vida já está cheia!');
-};
-
-// --- CONTROLE DE CÂMERA LIVRE (ARRASTAR NA TELA) + JOYSTICK ---
-const base=document.getElementById('stickBase'),stick=document.getElementById('stick');let joyPointer=null,camPointer=null,lastCamX=0,lastCamY=0;
-function setJoy(e){const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`;}
-base.addEventListener('pointerdown',e=>{e.stopPropagation();joyPointer=e.pointerId;base.setPointerCapture(e.pointerId);setJoy(e);});
-base.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)setJoy(e);});
-function resetJoy(){joyPointer=null;joy.x=joy.y=0;stick.style.transform='translate(0,0)';}
-base.addEventListener('pointerup',resetJoy);base.addEventListener('pointercancel',resetJoy);
-
-renderer.domElement.addEventListener('pointerdown',e=>{if(camPointer===null){camPointer=e.pointerId;lastCamX=e.clientX;lastCamY=e.clientY;}});
-renderer.domElement.addEventListener('pointermove',e=>{
-  if(e.pointerId===camPointer){
-    camYaw-=(e.clientX-lastCamX)*.007;
-    camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-lastCamY)*.005,.18,1.15);
-    lastCamX=e.clientX;lastCamY=e.clientY;
-  }
-});
-renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===camPointer)camPointer=null;});
-
-document.getElementById('camBtn').onclick=()=>{camZoom=camZoom>10?6.5:12.5;toast(camZoom<10?'Câmera Próxima':'Câmera Panorâmica');};
-document.getElementById('bagBtn').onclick=()=>{if(!state.running)return;document.getElementById('inventory').style.display='flex';state.paused=true;};
-document.getElementById('closeBag').onclick=()=>{document.getElementById('inventory').style.display='none';state.paused=false;};
-document.getElementById('pauseBtn').onclick=()=>{state.paused=true;document.getElementById('settings').style.display='flex';};
-document.getElementById('resumeBtn').onclick=()=>{document.getElementById('settings').style.display='none';state.paused=false;};
-document.getElementById('quality').onchange=e=>{const q=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==='high'?2:q==='medium'?1.35:1));sun.castShadow=q!=='low';renderer.shadowMap.enabled=q!=='low';toast('Qualidade atualizada!');};
-document.getElementById('playBtn').onclick=()=>{document.getElementById('startScreen').style.display='none';state.running=true;playSfx('pickup');toast('Explore, colete e construa seu mundo!');};
-document.getElementById('sound').onchange=e=>{audioEnabled=e.target.value==='on';};
-document.getElementById('tips').onchange=e=>document.getElementById('hint').style.display=e.target.value==='on'?'block':'none';
-
-// --- MINIMAPA RADAR ---
-const mapCanvas=document.getElementById('mapCanvas'),ctx=mapCanvas.getContext('2d');
-function drawMap(){
-  ctx.clearRect(0,0,184,184);ctx.fillStyle='#143325';ctx.fillRect(0,0,184,184);
-  for(const p of pickups){if(!p.active)continue;let x=92+(p.group.position.x-player.position.x)*.85,y=92+(p.group.position.z-player.position.z)*.85;if(x>0&&x<184&&y>0&&y<184){ctx.fillStyle=p.type==='crystal'?'#5eeaff':'#9acb65';ctx.fillRect(x-2,y-2,4,4);}}
-  for(const e of enemies){if(!e.alive)continue;let x=92+(e.group.position.x-player.position.x)*.85,y=92+(e.group.position.z-player.position.z)*.85;if(x>0&&x<184&&y>0&&y<184){ctx.fillStyle=e.isBoss?'#ff2a55':'#ff8a5e';ctx.beginPath();ctx.arc(x,y,e.isBoss?6:3,0,Math.PI*2);ctx.fill();}}
-  ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.arc(92,92,5,0,Math.PI*2);ctx.fill();
-}
-
-function collect(){
-  for(const p of pickups){
-    if(!p.active)continue;
-    if(p.group.position.distanceTo(player.position)<1.9){
-      p.active=false;scene.remove(p.group);playSfx('pickup');
-      spawnBurst(p.group.position,p.type==='crystal'?0x5de5ef:0x9acb65,10);
-      if(p.type==='crystal'){state.crystals++;gainXp(10);toast('Cristal coletado! +10 XP');}
-      else{state.herbs++;toast('Erva medicinal coletada! +1 🌿');}
-      updateHud();
-    }
-  }
-}
-
-// --- LOOP PRINCIPAL ---
-const moveDir=new THREE.Vector3(),camTarget=new THREE.Vector3();
-function animate(now){
-  requestAnimationFrame(animate);
-  const dt=Math.min((now-last)/1000,.04);last=now;
-  if(!state.paused){
-    attackCooldown=Math.max(0,attackCooldown-dt);skillCooldown=Math.max(0,skillCooldown-dt);
-    if(dashTime>0)dashTime-=dt;
-    state.stamina=Math.min(100,state.stamina+dt*16);
-
-    // Ciclo Dia e Noite dinâmico
-    worldTime=(worldTime+dt*.014)%1;
-    const sunAngle=worldTime*Math.PI*2;
-    const dayFactor=Math.max(0,Math.sin(sunAngle));
-    sun.position.set(Math.cos(sunAngle)*65,Math.sin(sunAngle)*70,30);
-    sun.intensity=0.25+dayFactor*2.1;
-    hemi.intensity=0.35+dayFactor*1.2;
-    torchLight.intensity=dayFactor<0.35?(1-dayFactor/.35)*2.4:0;
-    const skyCol=new THREE.Color(0x0b1624).lerp(new THREE.Color(0x88b8c8),dayFactor);
-    scene.background.copy(skyCol);scene.fog.color.copy(skyCol);
-    document.getElementById('timeBadge').textContent=dayFactor>0.35?'☀️ DIA':'🌙 NOITE';
-
-    // Movimento relativo à rotação da câmera
-    const forward=(keys.KeyW||keys.ArrowUp?1:0)+(keys.KeyS||keys.ArrowDown?-1:0)-joy.y;
-    const side=(keys.KeyD||keys.ArrowRight?1:0)+(keys.KeyA||keys.ArrowLeft?-1:0)+joy.x;
-    moveDir.set(side,0,-forward);if(moveDir.lengthSq()>1)moveDir.normalize();
-    moveDir.applyAxisAngle(new THREE.Vector3(0,1,0),camYaw);
-
-    const speed=dashTime>0?playerSpeed*2.3:playerSpeed;
-    if(moveDir.lengthSq()>.001){
-      player.position.addScaledVector(moveDir,speed*dt);
-      const targetRot=Math.atan2(moveDir.x,moveDir.z);
-      let diff=((targetRot-player.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
-      player.rotation.y+=diff*Math.min(1,dt*12);
-      const walk=Math.sin(now*.014);
-      legL.rotation.x=walk*.55;legR.rotation.x=-walk*.55;
-      armL.rotation.x=-walk*.45;armR.rotation.x=walk*.45;
-    } else {
-      legL.rotation.x=legR.rotation.x=armL.rotation.x=armR.rotation.x=0;
-    }
-
-    const groundY=getTerrainHeight(player.position.x,player.position.z);
-    if(jumpTime>0){jumpTime-=dt;player.position.y=groundY+Math.sin((.65-jumpTime)/.65*Math.PI)*1.7;}
-    else player.position.y=groundY;
-
-    player.position.x=THREE.MathUtils.clamp(player.position.x,-230,230);
-    player.position.z=THREE.MathUtils.clamp(player.position.z,-230,230);
-
-    // Lobo companheiro segue e ajuda a atacar inimigos próximos
-    const wolfTarget=player.position.clone().add(new THREE.Vector3(Math.cos(player.rotation.y)*2,0,-Math.sin(player.rotation.y)*2));
-    wolf.position.lerp(wolfTarget,Math.min(1,dt*4.5));
-    wolf.position.y=getTerrainHeight(wolf.position.x,wolf.position.z);
-    wolf.lookAt(player.position.x,wolf.position.y+.5,player.position.z);
-
-    // Animação de itens, inimigos e partículas
-    for(const p of pickups)if(p.active){p.group.rotation.y+=dt*1.3;p.group.position.y=p.baseY+Math.sin(now*.003+p.group.position.x)*.14;}
-    for(const e of enemies){
-      if(!e.alive)continue;e.phase+=dt;
-      const dist=e.group.position.distanceTo(player.position);
-      const aggro=e.isBoss?22:14, stopDist=e.isBoss?2.8:1.8;
-      if(dist<aggro&&dist>stopDist){
-        const dir=player.position.clone().sub(e.group.position).setY(0).normalize();
-        e.group.position.addScaledVector(dir,dt*(e.isBoss?2.1:2.2));
-        e.group.rotation.y=Math.atan2(dir.x,dir.z);
-      } else if(dist<=stopDist){
-        e.attack-=dt;
-        if(e.attack<=0){
-          e.attack=1.3;state.hp=Math.max(0,state.hp-(e.isBoss?14:7));updateHud();playSfx('hit');
-          if(state.hp<=0){state.hp=state.maxHp;player.position.set(0,getTerrainHeight(0,8),8);toast('Resgatado no acampamento! Continue sua jornada.');}
-        }
-      }
-      e.group.position.y=getTerrainHeight(e.group.position.x,e.group.position.z)+Math.abs(Math.sin(e.phase*3))*.08;
-    }
-
-    for(let i=fxParticles.length-1;i>=0;i--){
-      const fp=fxParticles[i];fp.life-=dt;fp.vel.y-=9.8*dt;
-      fp.mesh.position.addScaledVector(fp.vel,dt);fp.mesh.scale.setScalar(Math.max(0.01,fp.life));
-      if(fp.life<=0){scene.remove(fp.mesh);fxParticles.splice(i,1);}
-    }
-
-    collect();
-    camTarget.set(
-      player.position.x+Math.sin(camYaw)*camZoom*Math.cos(camPitch),
-      player.position.y+Math.sin(camPitch)*camZoom+1.2,
-      player.position.z+Math.cos(camYaw)*camZoom*Math.cos(camPitch)
-    );
-    camera.position.lerp(camTarget,1-Math.pow(.0008,dt));
-    camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
-    particles.rotation.y+=dt*.015;
-    drawMap();
-  }
-  renderer.render(scene,camera);
-}
-requestAnimationFrame(animate);
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-updateHud();
-</script>
-</body>
-</html>
+const torchLight=new THREE.PointLight(0xffaa4
