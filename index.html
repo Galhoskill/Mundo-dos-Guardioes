@@ -3,234 +3,268 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#071b2b">
 <title>Mundo dos Guardiões</title>
 <style>
-body {
-  margin:0;
-  background:#101827;
-  color:white;
-  font-family:Arial;
-  text-align:center;
-}
-h1 {color:#53e6ff;font-size:27px}
-canvas {
-  width:95%;
-  height:auto;
-  background:#18364b;
-  border:3px solid #53e6ff;
-  border-radius:15px;
-  touch-action:manipulation;
-}
-button {
-  padding:15px 22px;
-  margin:8px;
-  border:0;
-  border-radius:12px;
-  background:#19b9d5;
-  color:white;
-  font-size:17px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#071b2b;color:white;font-family:Arial;text-align:center}
+h2{color:#71edff}
+canvas{width:100%;height:65vh;display:block;touch-action:pan-y}
+button{padding:14px 20px;margin:6px;border:0;border-radius:14px;background:#159fbd;color:white;font-size:16px;font-weight:bold}
+#msg{padding:10px;font-weight:bold}
+#collection{padding:10px;color:#a9efff}
 </style>
 </head>
 <body>
-<h1>🌎 Mundo dos Guardiões</h1>
-<p>Explore e capture criaturas!</p>
-<canvas id="game" width="600" height="500"></canvas>
-<p id="message">Uma criatura está esperando!</p>
-<button onclick="explore()">🚶 Explorar</button>
-<button onclick="capture()">⚙️ Capturar</button>
+<h2>🌎 MUNDO DOS GUARDIÕES</h2>
+<p>Explore, encontre e capture criaturas!</p>
+<div id="game"></div>
+<div id="msg">Um Guardião está escondido no vale!</div>
+<button onclick="explore()">🧭 EXPLORAR</button>
+<button onclick="capture()">⬡ CAPTURAR</button>
+<button onclick="showCollection()">📖 COLEÇÃO</button>
+<div id="collection"></div>
 
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-let x=300;
-let visible=true;
-let animation="none";
-let start=0;
-let ballX=300;
-let ballY=470;
-let rotation=0;
-let shake=0;
-let captured=0;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x83d9e8);
+scene.fog=new THREE.Fog(0x83d9e8,15,45);
 
-function background(){
- ctx.fillStyle="#19394e";
- ctx.fillRect(0,0,600,500);
+const camera=new THREE.PerspectiveCamera(60,1,.1,100);
+camera.position.set(0,4,9);
 
- ctx.fillStyle="#35734f";
- ctx.fillRect(0,330,600,170);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+document.getElementById('game').appendChild(renderer.domElement);
 
- ctx.fillStyle="#244c38";
- ctx.beginPath();
- ctx.arc(100,330,100,0,7);
- ctx.arc(500,330,120,0,7);
- ctx.fill();
+scene.add(new THREE.HemisphereLight(0xffffff,0x426044,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-5,10,5);
+sun.castShadow=true;
+scene.add(sun);
+
+function material(color){
+ return new THREE.MeshStandardMaterial({color,roughness:.65});
 }
 
-function creature(){
- if(!visible)return;
- let offset=animation==="hit" ? Math.sin(Date.now()/30)*8 : 0;
- ctx.save();
- ctx.translate(offset,0);
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(100,100),
+ material(0x4b9b62)
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.1;
+ground.receiveShadow=true;
+scene.add(ground);
 
- ctx.fillStyle="#b6e7ff";
- ctx.beginPath();
- ctx.ellipse(x,300,48,65,0,0,Math.PI*2);
- ctx.fill();
+// Caminho
+const path=new THREE.Mesh(
+ new THREE.PlaneGeometry(4,100),
+ material(0xb8a477)
+);
+path.rotation.x=-Math.PI/2;
+path.position.set(0,-.08,-10);
+scene.add(path);
 
- ctx.fillStyle="#152b46";
- ctx.beginPath();
- ctx.arc(x-17,290,6,0,7);
- ctx.arc(x+17,290,6,0,7);
- ctx.fill();
-
- ctx.fillStyle="white";
- ctx.font="25px Arial";
- ctx.textAlign="center";
- ctx.fillText("GUARDIÃO",x,220);
- ctx.restore();
+// Árvores
+function tree(x,z){
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.15,.22,1.2,7),
+  material(0x765035)
+ );
+ trunk.position.set(x,.6,z);
+ scene.add(trunk);
+ const leaves=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(.85,1),
+  material(0x21804a)
+ );
+ leaves.position.set(x,1.65,z);
+ leaves.castShadow=true;
+ scene.add(leaves);
+}
+for(let i=0;i<30;i++){
+ let x=(Math.random()-.5)*22;
+ if(Math.abs(x)>3)tree(x,-Math.random()*35);
 }
 
-function drawBall(bx,by,angle){
- ctx.save();
- ctx.translate(bx,by);
- ctx.rotate(angle);
+// Personagem
+const player=new THREE.Group();
+scene.add(player);
 
- // Corpo hexagonal metálico
- ctx.beginPath();
- for(let i=0;i<6;i++){
-  let a=Math.PI/3*i-Math.PI/6;
-  let px=Math.cos(a)*27;
-  let py=Math.sin(a)*27;
-  if(i===0)ctx.moveTo(px,py);
-  else ctx.lineTo(px,py);
+const hero=new THREE.Mesh(
+ new THREE.CapsuleGeometry(.35,.8,5,12),
+ material(0x29b9e5)
+);
+hero.position.y=.8;
+player.add(hero);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.3,16,16),
+ material(0xffd2a3)
+);
+head.position.y=1.55;
+player.add(head);
+
+// Criaturas
+const creatures=[
+ {name:'Folhito',color:0x6ddd68,type:'Natureza'},
+ {name:'Braseon',color:0xff7044,type:'Fogo'},
+ {name:'Aquari',color:0x48bafa,type:'Água'},
+ {name:'Pedrux',color:0xb2a17d,type:'Terra'},
+ {name:'Lumina',color:0xffe779,type:'Luz'}
+];
+
+let monster=null;
+let current=null;
+let busy=false;
+let captured=JSON.parse(localStorage.getItem('guardioes')||'[]');
+
+function newMonster(){
+ if(monster)scene.remove(monster);
+
+ current=creatures[Math.floor(Math.random()*creatures.length)];
+ monster=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.SphereGeometry(.65,24,20),
+  material(current.color)
+ );
+ body.scale.y=1.15;
+ body.castShadow=true;
+ monster.add(body);
+
+ const belly=new THREE.Mesh(
+  new THREE.SphereGeometry(.35,16,12),
+  material(0xffffff)
+ );
+ belly.position.set(0,-.18,.48);
+ monster.add(belly);
+
+ for(let x of [-.22,.22]){
+  const eye=new THREE.Mesh(
+   new THREE.SphereGeometry(.07,12,12),
+   material(0x102033)
+  );
+  eye.position.set(x,.17,.57);
+  monster.add(eye);
  }
- ctx.closePath();
- ctx.fillStyle="#929ba5";
- ctx.fill();
- ctx.lineWidth=5;
- ctx.strokeStyle="#414c58";
- ctx.stroke();
 
- // Placas de metal
- ctx.beginPath();
- ctx.moveTo(0,0);
- ctx.lineTo(-24,-13);
- ctx.lineTo(-24,13);
- ctx.closePath();
- ctx.fillStyle="#c4cbd1";
- ctx.fill();
-
- ctx.beginPath();
- ctx.moveTo(0,0);
- ctx.lineTo(24,-13);
- ctx.lineTo(24,13);
- ctx.closePath();
- ctx.fillStyle="#626e79";
- ctx.fill();
-
- // Núcleo luminoso
- ctx.beginPath();
- ctx.arc(0,0,10,0,Math.PI*2);
- ctx.fillStyle="#45eaff";
- ctx.fill();
- ctx.lineWidth=3;
- ctx.strokeStyle="#e4faff";
- ctx.stroke();
-
- ctx.restore();
+ monster.position.set((Math.random()-.5)*4,.9,-5);
+ scene.add(monster);
+ document.getElementById('msg').textContent=
+ current.name+' apareceu! Capture-o!';
 }
 
-function draw(){
- background();
- creature();
+newMonster();
 
- if(animation==="throw"){
-  drawBall(ballX,ballY,rotation);
+function capture(){
+ if(busy)return;
+ if(!monster){
+  document.getElementById('msg').textContent='Procure outra criatura!';
+  return;
  }
+ busy=true;
+ document.getElementById('msg').textContent='Esfera lançada!';
 
- if(animation==="hit"){
-  ctx.fillStyle="#62eaff";
-  ctx.font="bold 25px Arial";
-  ctx.textAlign="center";
-  ctx.fillText("✦ CAPTURANDO ✦",300,150);
- }
+ // Esfera metálica hexagonal
+ const ball=new THREE.Group();
+ const shell=new THREE.Mesh(
+  new THREE.CylinderGeometry(.32,.32,.2,6),
+  new THREE.MeshStandardMaterial({
+   color:0x929ba5,
+   metalness:.7,
+   roughness:.3
+  })
+ );
+ shell.rotation.x=Math.PI/2;
+ ball.add(shell);
 
- if(animation==="success"){
-  ctx.fillStyle="#72ff9c";
-  ctx.font="bold 28px Arial";
-  ctx.textAlign="center";
-  ctx.fillText("CRIATURA CAPTURADA!",300,160);
+ const light=new THREE.Mesh(
+  new THREE.SphereGeometry(.12,16,12),
+  new THREE.MeshStandardMaterial({
+   color:0x54edff,
+   emissive:0x159bb9
+  })
+ );
+ ball.add(light);
+ ball.position.set(0,1,5);
+ scene.add(ball);
+
+ const start=performance.now();
+ function fly(now){
+  let t=Math.min((now-start)/900,1);
+  ball.position.set(
+   monster.position.x*t,
+   1+Math.sin(t*Math.PI)*2,
+   5-10*t
+  );
+  ball.rotation.set(t*8,t*8,t*8);
+
+  if(t<1){
+   requestAnimationFrame(fly);
+  }else{
+   scene.remove(ball);
+   scene.remove(monster);
+   captured.push(current);
+   localStorage.setItem('guardioes',JSON.stringify(captured));
+   document.getElementById('msg').textContent=
+    '🎉 '+current.name+' capturado!';
+   monster=null;
+   busy=false;
+  }
  }
+ requestAnimationFrame(fly);
 }
 
 function explore(){
- if(animation==="throw"||animation==="hit")return;
- visible=true;
- animation="none";
- x=100+Math.random()*400;
- document.getElementById("message").innerText=
- "Uma criatura apareceu! Capture-a!";
- draw();
-}
-
-function capture(){
- if(!visible||animation!=="none"){
-  if(animation==="success"){
-   document.getElementById("message").innerText=
-   "Explore para encontrar outra criatura!";
-  }
-  return;
+ if(busy)return;
+ player.position.z-=2;
+ if(player.position.z < -8)player.position.z=0;
+ camera.position.z=player.position.z+9;
+ camera.lookAt(0,1,player.position.z-4);
+ if(!monster)newMonster();
+ else{
+  newMonster();
  }
- animation="throw";
- start=performance.now();
- ballX=300;
- ballY=470;
- document.getElementById("message").innerText=
- "Esfera hexagonal lançada!";
- requestAnimationFrame(update);
+ document.getElementById('msg').textContent=
+ 'Você encontrou uma nova criatura!';
 }
 
-function update(now){
- let t=(now-start)/1100;
- if(t<0)t=0;
- if(t>1)t=1;
+function showCollection(){
+ document.getElementById('collection').innerHTML=
+ '<h3>🏆 Sua coleção: '+captured.length+'</h3>'+
+ (captured.length?
+ captured.map(c=>'⭐ '+c.name+' — '+c.type).join('<br>'):
+ 'Nenhum Guardião capturado ainda.');
+}
 
- // Trajetória da esfera até a criatura
- let targetX=x;
- ballX=300+(targetX-300)*t;
- ballY=470-(470-300)*t;
- rotation=t*8;
+function resize(){
+ const w=document.getElementById('game').clientWidth;
+ const h=document.getElementById('game').clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
+}
+window.addEventListener('resize',resize);
+resize();
 
- draw();
-
- if(t<1){
-  requestAnimationFrame(update);
- }else{
-  animation="hit";
-  shake=performance.now();
-  requestAnimationFrame(finishCapture);
+function animate(){
+ requestAnimationFrame(animate);
+ if(monster){
+  monster.position.y=.9+Math.sin(performance.now()*.002)*.12;
+  monster.rotation.y+=.005;
  }
+ renderer.render(scene,camera);
 }
+animate();
 
-function finishCapture(now){
- let elapsed=now-shake;
- draw();
- if(elapsed<1000){
-  requestAnimationFrame(finishCapture);
- }else{
-  visible=false;
-  animation="success";
-  captured++;
-  document.getElementById("message").innerText=
-  "🎉 Guardião capturado! Total: "+captured;
-  draw();
- }
-}
-
-draw();
+window.explore=explore;
+window.capture=capture;
+window.showCollection=showCollection;
 </script>
 </body>
 </html>
