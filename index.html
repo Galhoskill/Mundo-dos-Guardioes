@@ -3,89 +3,233 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mundo dos Guardiões</title>
 <style>
 body {
-  margin: 0;
-  background: #101827;
-  color: white;
-  font-family: Arial;
-  text-align: center;
+  margin:0;
+  background:#101827;
+  color:white;
+  font-family:Arial;
+  text-align:center;
 }
-h1 { color: #53e6ff; }
+h1 {color:#53e6ff;font-size:27px}
 canvas {
-  width: 95%;
-  height: 55vh;
-  background: linear-gradient(#152c49,#315b48);
-  border: 3px solid #53e6ff;
-  border-radius: 15px;
+  width:95%;
+  height:auto;
+  background:#18364b;
+  border:3px solid #53e6ff;
+  border-radius:15px;
+  touch-action:manipulation;
 }
 button {
-  padding: 15px 25px;
-  margin: 8px;
-  border: 0;
-  border-radius: 12px;
-  background: #19b9d5;
-  color: white;
-  font-size: 17px;
+  padding:15px 22px;
+  margin:8px;
+  border:0;
+  border-radius:12px;
+  background:#19b9d5;
+  color:white;
+  font-size:17px;
 }
 </style>
 </head>
 <body>
 <h1>🌎 Mundo dos Guardiões</h1>
-<p>Seu primeiro mundo de criaturas!</p>
-<canvas id="game"></canvas>
-<p id="message">Encontre criaturas pelo mundo!</p>
-<button onclick="move()">🚶 Explorar</button>
-<button onclick="capture()">🔴 Capturar</button>
+<p>Explore e capture criaturas!</p>
+<canvas id="game" width="600" height="500"></canvas>
+<p id="message">Uma criatura está esperando!</p>
+<button onclick="explore()">🚶 Explorar</button>
+<button onclick="capture()">⚙️ Capturar</button>
+
 <script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-canvas.width = 600;
-canvas.height = 500;
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
-let found = false;
-let x = 300;
+let x=300;
+let visible=true;
+let animation="none";
+let start=0;
+let ballX=300;
+let ballY=470;
+let rotation=0;
+let shake=0;
+let captured=0;
 
-function draw() {
- ctx.clearRect(0,0,600,500);
- ctx.fillStyle="#36734c";
+function background(){
+ ctx.fillStyle="#19394e";
+ ctx.fillRect(0,0,600,500);
+
+ ctx.fillStyle="#35734f";
  ctx.fillRect(0,330,600,170);
+
  ctx.fillStyle="#244c38";
  ctx.beginPath();
- ctx.arc(100,330,100,0,Math.PI*2);
- ctx.arc(500,330,120,0,Math.PI*2);
+ ctx.arc(100,330,100,0,7);
+ ctx.arc(500,330,120,0,7);
  ctx.fill();
+}
+
+function creature(){
+ if(!visible)return;
+ let offset=animation==="hit" ? Math.sin(Date.now()/30)*8 : 0;
+ ctx.save();
+ ctx.translate(offset,0);
 
  ctx.fillStyle="#b6e7ff";
  ctx.beginPath();
- ctx.arc(x,300,48,0,Math.PI*2);
+ ctx.ellipse(x,300,48,65,0,0,Math.PI*2);
  ctx.fill();
 
  ctx.fillStyle="#152b46";
  ctx.beginPath();
- ctx.arc(x-17,290,6,0,Math.PI*2);
- ctx.arc(x+17,290,6,0,Math.PI*2);
+ ctx.arc(x-17,290,6,0,7);
+ ctx.arc(x+17,290,6,0,7);
  ctx.fill();
 
- ctx.fillStyle="#fff";
+ ctx.fillStyle="white";
  ctx.font="25px Arial";
- ctx.fillText("GUARDIÃO",x-65,220);
+ ctx.textAlign="center";
+ ctx.fillText("GUARDIÃO",x,220);
+ ctx.restore();
 }
-function move() {
- x += 65;
- if(x>540) x=60;
- found = true;
- document.getElementById("message").innerText =
- "Uma criatura apareceu! Tente capturá-la!";
+
+function drawBall(bx,by,angle){
+ ctx.save();
+ ctx.translate(bx,by);
+ ctx.rotate(angle);
+
+ // Corpo hexagonal metálico
+ ctx.beginPath();
+ for(let i=0;i<6;i++){
+  let a=Math.PI/3*i-Math.PI/6;
+  let px=Math.cos(a)*27;
+  let py=Math.sin(a)*27;
+  if(i===0)ctx.moveTo(px,py);
+  else ctx.lineTo(px,py);
+ }
+ ctx.closePath();
+ ctx.fillStyle="#929ba5";
+ ctx.fill();
+ ctx.lineWidth=5;
+ ctx.strokeStyle="#414c58";
+ ctx.stroke();
+
+ // Placas de metal
+ ctx.beginPath();
+ ctx.moveTo(0,0);
+ ctx.lineTo(-24,-13);
+ ctx.lineTo(-24,13);
+ ctx.closePath();
+ ctx.fillStyle="#c4cbd1";
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(0,0);
+ ctx.lineTo(24,-13);
+ ctx.lineTo(24,13);
+ ctx.closePath();
+ ctx.fillStyle="#626e79";
+ ctx.fill();
+
+ // Núcleo luminoso
+ ctx.beginPath();
+ ctx.arc(0,0,10,0,Math.PI*2);
+ ctx.fillStyle="#45eaff";
+ ctx.fill();
+ ctx.lineWidth=3;
+ ctx.strokeStyle="#e4faff";
+ ctx.stroke();
+
+ ctx.restore();
+}
+
+function draw(){
+ background();
+ creature();
+
+ if(animation==="throw"){
+  drawBall(ballX,ballY,rotation);
+ }
+
+ if(animation==="hit"){
+  ctx.fillStyle="#62eaff";
+  ctx.font="bold 25px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("✦ CAPTURANDO ✦",300,150);
+ }
+
+ if(animation==="success"){
+  ctx.fillStyle="#72ff9c";
+  ctx.font="bold 28px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("CRIATURA CAPTURADA!",300,160);
+ }
+}
+
+function explore(){
+ if(animation==="throw"||animation==="hit")return;
+ visible=true;
+ animation="none";
+ x=100+Math.random()*400;
+ document.getElementById("message").innerText=
+ "Uma criatura apareceu! Capture-a!";
  draw();
 }
-function capture() {
- document.getElementById("message").innerText =
- found ? "🎉 Criatura capturada!" : "Explore primeiro!";
- found=false;
+
+function capture(){
+ if(!visible||animation!=="none"){
+  if(animation==="success"){
+   document.getElementById("message").innerText=
+   "Explore para encontrar outra criatura!";
+  }
+  return;
+ }
+ animation="throw";
+ start=performance.now();
+ ballX=300;
+ ballY=470;
+ document.getElementById("message").innerText=
+ "Esfera hexagonal lançada!";
+ requestAnimationFrame(update);
 }
+
+function update(now){
+ let t=(now-start)/1100;
+ if(t<0)t=0;
+ if(t>1)t=1;
+
+ // Trajetória da esfera até a criatura
+ let targetX=x;
+ ballX=300+(targetX-300)*t;
+ ballY=470-(470-300)*t;
+ rotation=t*8;
+
+ draw();
+
+ if(t<1){
+  requestAnimationFrame(update);
+ }else{
+  animation="hit";
+  shake=performance.now();
+  requestAnimationFrame(finishCapture);
+ }
+}
+
+function finishCapture(now){
+ let elapsed=now-shake;
+ draw();
+ if(elapsed<1000){
+  requestAnimationFrame(finishCapture);
+ }else{
+  visible=false;
+  animation="success";
+  captured++;
+  document.getElementById("message").innerText=
+  "🎉 Guardião capturado! Total: "+captured;
+  draw();
+ }
+}
+
 draw();
 </script>
 </body>
