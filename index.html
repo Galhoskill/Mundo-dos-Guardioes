@@ -3,268 +3,1434 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#071b2b">
-<title>Mundo dos Guardiões</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mundo dos Guardiões 3D</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071b2b;color:white;font-family:Arial;text-align:center}
-h2{color:#71edff}
-canvas{width:100%;height:65vh;display:block;touch-action:pan-y}
-button{padding:14px 20px;margin:6px;border:0;border-radius:14px;background:#159fbd;color:white;font-size:16px;font-weight:bold}
-#msg{padding:10px;font-weight:bold}
-#collection{padding:10px;color:#a9efff}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#071b18;color:white;font-family:Arial,sans-serif;
+ touch-action:none
+}
+#game{position:fixed;inset:0}
+canvas{display:block;touch-action:none}
+
+/* INTERFACE SUPERIOR */
+.top{
+ position:absolute;top:8px;left:8px;right:8px;
+ display:flex;justify-content:space-between;align-items:flex-start;
+ gap:7px;pointer-events:none
+}
+.panel{
+ background:linear-gradient(145deg,#102c2beF,#071b1beF);
+ border:1px solid #74d9bd;border-radius:13px;
+ padding:8px 10px;box-shadow:0 3px 12px #0008;
+ font-size:11px;min-width:105px
+}
+.logo{font-weight:bold;color:#a8ffdb;font-size:14px}
+.bar{
+ height:8px;background:#263b39;border-radius:10px;
+ overflow:hidden;margin-top:4px
+}
+.fill{height:100%;width:100%;border-radius:10px}
+.hp{background:linear-gradient(90deg,#d52e35,#ff7770)}
+.mp{background:linear-gradient(90deg,#2466db,#63c9ff)}
+.xp{background:linear-gradient(90deg,#b18a20,#ffe66a)}
+.stats{text-align:right}
+
+/* MENSAGEM */
+#message{
+ position:absolute;top:105px;left:50%;transform:translateX(-50%);
+ background:#0b2925dd;border:1px solid #83e5c5;
+ padding:8px 13px;border-radius:15px;
+ font-size:12px;text-align:center;
+ max-width:85%;pointer-events:none
+}
+
+/* JOYSTICK */
+#joystick{
+ position:absolute;left:18px;bottom:22px;
+ width:138px;height:138px;border-radius:50%;
+ background:#142d2bb0;border:2px solid #9adbc4;
+ box-shadow:inset 0 0 20px #0008,0 4px 15px #0007;
+ touch-action:none;user-select:none
+}
+#stick{
+ position:absolute;left:39px;top:39px;
+ width:58px;height:58px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#d8fff0,#459d7c 65%,#1c5548);
+ border:2px solid #d2fff0;
+ box-shadow:0 4px 12px #0008;
+ pointer-events:none
+}
+#joyLabel{
+ position:absolute;bottom:3px;left:0;right:0;
+ text-align:center;font-size:9px;color:#c7f7e5
+}
+
+/* BOTÕES DE COMBATE */
+#combat{
+ position:absolute;right:12px;bottom:18px;
+ display:grid;grid-template-columns:repeat(2,65px);
+ gap:8px;justify-items:center;align-items:center
+}
+.action{
+ width:61px;height:61px;border-radius:50%;
+ border:2px solid #d2ffe9;
+ background:radial-gradient(circle at 35% 25%,#459b7a,#123b34 75%);
+ color:white;font-size:21px;font-weight:bold;
+ box-shadow:0 4px 12px #0009;padding:0;
+ touch-action:none
+}
+.action small{
+ display:block;font-size:8px;font-weight:normal
+}
+.attack{background:radial-gradient(circle at 35% 25%,#e18a3d,#78301d 75%)}
+.skill{background:radial-gradient(circle at 35% 25%,#63a9ed,#173e85 75%)}
+.heal{background:radial-gradient(circle at 35% 25%,#64d58a,#175a36 75%)}
+
+/* MENU */
+#menu{
+ position:absolute;top:62px;right:8px;
+ display:flex;flex-direction:column;gap:5px
+}
+.menuBtn{
+ background:#102e2be8;border:1px solid #83dcb9;
+ border-radius:10px;padding:8px;color:white;font-size:11px
+}
+#inventory{
+ display:none;position:absolute;inset:12% 5%;
+ background:#0a211ff5;border:2px solid #83e5c5;
+ border-radius:18px;padding:16px;overflow:auto
+}
+#inventory h2{color:#a8ffdb}
+.item{
+ background:#183c34;border-radius:10px;padding:12px;
+ margin:8px 0;display:flex;justify-content:space-between
+}
+#mapBox{
+ position:absolute;right:10px;top:150px;
+ width:105px;height:105px;border-radius:50%;
+ border:2px solid #b7f5dc;background:#102c25;
+ overflow:hidden;box-shadow:0 3px 12px #0008
+}
+#minimap{width:100%;height:100%}
+#levelText{font-size:10px;color:#ffe58b}
+#target{
+ position:absolute;top:125px;left:50%;transform:translateX(-50%);
+ font-size:11px;color:#ffe89a;pointer-events:none
+}
+@media(max-height:600px){
+ #joystick{width:110px;height:110px}
+ #stick{left:29px;top:29px;width:48px;height:48px}
+ .action{width:52px;height:52px}
+ #combat{grid-template-columns:repeat(2,56px)}
+ #mapBox{width:75px;height:75px;top:130px}
+}
 </style>
 </head>
+
 <body>
-<h2>🌎 MUNDO DOS GUARDIÕES</h2>
-<p>Explore, encontre e capture criaturas!</p>
 <div id="game"></div>
-<div id="msg">Um Guardião está escondido no vale!</div>
-<button onclick="explore()">🧭 EXPLORAR</button>
-<button onclick="capture()">⬡ CAPTURAR</button>
-<button onclick="showCollection()">📖 COLEÇÃO</button>
-<div id="collection"></div>
 
-<script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+<div class="top">
+ <div class="panel" style="width:48%">
+  <div class="logo">🌿 MUNDO DOS GUARDIÕES</div>
+  <div id="levelText">NÍVEL 1 · Aventureiro</div>
+  <div>❤️ <span id="hpText">100 / 100</span></div>
+  <div class="bar"><div id="hpBar" class="fill hp"></div></div>
+  <div>💧 <span id="mpText">100 / 100</span></div>
+  <div class="bar"><div id="mpBar" class="fill mp"></div></div>
+  <div class="bar"><div id="xpBar" class="fill xp" style="width:0%"></div></div>
+ </div>
+ <div class="panel stats">
+  <div>✦ Guardiões: <b id="count">0</b></div>
+  <div>🪙 Moedas: <b id="coins">0</b></div>
+  <div>📍 <span id="coordinates">0, 0</span></div>
+  <div>🌤️ <span id="weather">Dia</span></div>
+ </div>
+</div>
 
+<div id="message">Bem-vindo! Explore o mundo com o joystick.</div>
+<div id="target"></div>
+
+<div id="mapBox"><canvas id="minimap" width="150" height="150"></canvas></div>
+
+<div id="menu">
+ <button class="menuBtn" onclick="openInventory()">🎒 Mochila</button>
+ <button class="menuBtn" onclick="toggleRun()">🏃 Correr</button>
+ <button class="menuBtn" onclick="toggleSound()">🔊 Som</button>
+</div>
+
+<div id="joystick">
+ <div id="stick"></div>
+ <div id="joyLabel">MOVIMENTAR</div>
+</div>
+
+<div id="combat">
+ <button class="action attack" id="attackBtn">⚔️<small>ATAQUE</small></button>
+ <button class="action skill" id="skill1">🔥<small>HABILIDADE 1</small></button>
+ <button class="action skill" id="skill2">💨<small>HABILIDADE 2</small></button>
+ <button class="action heal" id="healBtn">❤️<small>POÇÃO</small></button>
+</div>
+
+<div id="inventory">
+ <h2>🎒 Mochila do Aventureiro</h2>
+ <div id="inventoryItems"></div>
+ <button class="menuBtn" onclick="closeInventory()">Voltar ao mundo</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<script>
+"use strict";
+
+/* =========================================
+   MUNDO DOS GUARDIÕES
+   MOTOR 3D, EXPLORAÇÃO E COMBATE
+========================================= */
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* CENA */
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x83d9e8);
-scene.fog=new THREE.Fog(0x83d9e8,15,45);
+scene.background=new THREE.Color(0x8bcbd0);
+scene.fog=new THREE.Fog(0x8bcbd0,35,105);
 
-const camera=new THREE.PerspectiveCamera(60,1,.1,100);
-camera.position.set(0,4,9);
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,.1,250
+);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,powerPreference:"high-performance"
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.shadowMap.enabled=true;
-document.getElementById('game').appendChild(renderer.domElement);
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+$("game").appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x426044,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(-5,10,5);
+/* ILUMINAÇÃO */
+const hemi=new THREE.HemisphereLight(0xdfffea,0x40502d,1.8);
+scene.add(hemi);
+
+const sun=new THREE.DirectionalLight(0xfff1d1,2.1);
+sun.position.set(-25,40,20);
 sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-35;
+sun.shadow.camera.right=35;
+sun.shadow.camera.top=35;
+sun.shadow.camera.bottom=-35;
 scene.add(sun);
 
-function material(color){
- return new THREE.MeshStandardMaterial({color,roughness:.65});
-}
+/* TEXTURAS PROCEDURAIS */
+function makeTexture(base,colors,mode="noise"){
+ const c=document.createElement("canvas");
+ c.width=512;c.height=512;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle=base;
+ ctx.fillRect(0,0,512,512);
 
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(100,100),
- material(0x4b9b62)
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.1;
-ground.receiveShadow=true;
-scene.add(ground);
+ for(let i=0;i<2200;i++){
+  const x=Math.random()*512;
+  const y=Math.random()*512;
+  ctx.fillStyle=colors[Math.floor(Math.random()*colors.length)];
+  ctx.globalAlpha=.15+Math.random()*.5;
 
-// Caminho
-const path=new THREE.Mesh(
- new THREE.PlaneGeometry(4,100),
- material(0xb8a477)
-);
-path.rotation.x=-Math.PI/2;
-path.position.set(0,-.08,-10);
-scene.add(path);
-
-// Árvores
-function tree(x,z){
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.15,.22,1.2,7),
-  material(0x765035)
- );
- trunk.position.set(x,.6,z);
- scene.add(trunk);
- const leaves=new THREE.Mesh(
-  new THREE.IcosahedronGeometry(.85,1),
-  material(0x21804a)
- );
- leaves.position.set(x,1.65,z);
- leaves.castShadow=true;
- scene.add(leaves);
-}
-for(let i=0;i<30;i++){
- let x=(Math.random()-.5)*22;
- if(Math.abs(x)>3)tree(x,-Math.random()*35);
-}
-
-// Personagem
-const player=new THREE.Group();
-scene.add(player);
-
-const hero=new THREE.Mesh(
- new THREE.CapsuleGeometry(.35,.8,5,12),
- material(0x29b9e5)
-);
-hero.position.y=.8;
-player.add(hero);
-
-const head=new THREE.Mesh(
- new THREE.SphereGeometry(.3,16,16),
- material(0xffd2a3)
-);
-head.position.y=1.55;
-player.add(head);
-
-// Criaturas
-const creatures=[
- {name:'Folhito',color:0x6ddd68,type:'Natureza'},
- {name:'Braseon',color:0xff7044,type:'Fogo'},
- {name:'Aquari',color:0x48bafa,type:'Água'},
- {name:'Pedrux',color:0xb2a17d,type:'Terra'},
- {name:'Lumina',color:0xffe779,type:'Luz'}
-];
-
-let monster=null;
-let current=null;
-let busy=false;
-let captured=JSON.parse(localStorage.getItem('guardioes')||'[]');
-
-function newMonster(){
- if(monster)scene.remove(monster);
-
- current=creatures[Math.floor(Math.random()*creatures.length)];
- monster=new THREE.Group();
-
- const body=new THREE.Mesh(
-  new THREE.SphereGeometry(.65,24,20),
-  material(current.color)
- );
- body.scale.y=1.15;
- body.castShadow=true;
- monster.add(body);
-
- const belly=new THREE.Mesh(
-  new THREE.SphereGeometry(.35,16,12),
-  material(0xffffff)
- );
- belly.position.set(0,-.18,.48);
- monster.add(belly);
-
- for(let x of [-.22,.22]){
-  const eye=new THREE.Mesh(
-   new THREE.SphereGeometry(.07,12,12),
-   material(0x102033)
-  );
-  eye.position.set(x,.17,.57);
-  monster.add(eye);
- }
-
- monster.position.set((Math.random()-.5)*4,.9,-5);
- scene.add(monster);
- document.getElementById('msg').textContent=
- current.name+' apareceu! Capture-o!';
-}
-
-newMonster();
-
-function capture(){
- if(busy)return;
- if(!monster){
-  document.getElementById('msg').textContent='Procure outra criatura!';
-  return;
- }
- busy=true;
- document.getElementById('msg').textContent='Esfera lançada!';
-
- // Esfera metálica hexagonal
- const ball=new THREE.Group();
- const shell=new THREE.Mesh(
-  new THREE.CylinderGeometry(.32,.32,.2,6),
-  new THREE.MeshStandardMaterial({
-   color:0x929ba5,
-   metalness:.7,
-   roughness:.3
-  })
- );
- shell.rotation.x=Math.PI/2;
- ball.add(shell);
-
- const light=new THREE.Mesh(
-  new THREE.SphereGeometry(.12,16,12),
-  new THREE.MeshStandardMaterial({
-   color:0x54edff,
-   emissive:0x159bb9
-  })
- );
- ball.add(light);
- ball.position.set(0,1,5);
- scene.add(ball);
-
- const start=performance.now();
- function fly(now){
-  let t=Math.min((now-start)/900,1);
-  ball.position.set(
-   monster.position.x*t,
-   1+Math.sin(t*Math.PI)*2,
-   5-10*t
-  );
-  ball.rotation.set(t*8,t*8,t*8);
-
-  if(t<1){
-   requestAnimationFrame(fly);
+  if(mode==="bark"){
+   ctx.fillRect(x,y,1+Math.random()*5,8+Math.random()*35);
+  }else if(mode==="leaf"){
+   ctx.beginPath();
+   ctx.ellipse(x,y,2+Math.random()*9,4+Math.random()*12,Math.random()*3,0,Math.PI*2);
+   ctx.fill();
   }else{
-   scene.remove(ball);
-   scene.remove(monster);
-   captured.push(current);
-   localStorage.setItem('guardioes',JSON.stringify(captured));
-   document.getElementById('msg').textContent=
-    '🎉 '+current.name+' capturado!';
-   monster=null;
-   busy=false;
+   ctx.fillRect(x,y,1+Math.random()*3,1+Math.random()*3);
   }
  }
- requestAnimationFrame(fly);
+ ctx.globalAlpha=1;
+
+ const tex=new THREE.CanvasTexture(c);
+ tex.colorSpace=THREE.SRGBColorSpace;
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ tex.anisotropy=4;
+ return tex;
 }
 
-function explore(){
- if(busy)return;
- player.position.z-=2;
- if(player.position.z < -8)player.position.z=0;
- camera.position.z=player.position.z+9;
- camera.lookAt(0,1,player.position.z-4);
- if(!monster)newMonster();
- else{
-  newMonster();
+const grassTex=makeTexture(
+ "#557b3c",["#7a984c","#385e31","#a2a15a","#426e37"]
+);
+grassTex.repeat.set(5,5);
+
+const barkTex=makeTexture(
+ "#69432b",["#3d281e","#9b6a42","#493020"],"bark"
+);
+const leafTex=makeTexture(
+ "#347747",["#8ab85a","#1c6038","#5ca64d"],"leaf"
+);
+const stoneTex=makeTexture(
+ "#777e79",["#c0c2ad","#454c49","#969a8d"]
+);
+const pathTex=makeTexture(
+ "#a68c65",["#d2b88b","#76634d","#b8a17b"]
+);
+
+/* MATERIAIS */
+const grassMat=new THREE.MeshStandardMaterial({
+ map:grassTex,roughness:1
+});
+const barkMat=new THREE.MeshStandardMaterial({
+ map:barkTex,roughness:.95
+});
+const leafMat=new THREE.MeshStandardMaterial({
+ map:leafTex,roughness:.9
+});
+const stoneMat=new THREE.MeshStandardMaterial({
+ map:stoneTex,roughness:1
+});
+
+/* =========================================
+   MAPA CONTÍNUO POR BLOCOS
+========================================= */
+
+const CHUNK=42;
+const chunks=new Map();
+
+function randomSeed(x,z){
+ let n=Math.sin(x*127.1+z*311.7)*43758.5453;
+ return n-Math.floor(n);
+}
+
+function makeTree(x,z,scale=1){
+ const g=new THREE.Group();
+
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.22,.38,3.4,9),barkMat
+ );
+ trunk.position.y=1.7;
+ trunk.castShadow=true;
+ g.add(trunk);
+
+ // Raízes
+ for(let i=0;i<4;i++){
+  const root=new THREE.Mesh(
+   new THREE.CylinderGeometry(.07,.16,1.1,7),barkMat
+  );
+  root.position.set(Math.sin(i*Math.PI/2)*.35,.25,
+                    Math.cos(i*Math.PI/2)*.35);
+  root.rotation.z=Math.sin(i*Math.PI/2)*.5;
+  root.rotation.x=Math.cos(i*Math.PI/2)*.5;
+  g.add(root);
  }
- document.getElementById('msg').textContent=
- 'Você encontrou uma nova criatura!';
+
+ // Copa com várias camadas
+ for(let i=0;i<4;i++){
+  const crown=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(1.45-i*.12,2),
+   new THREE.MeshStandardMaterial({
+    map:leafTex,
+    color:[0xffffff,0xc9edbd,0xe3ffd3,0xb8e7b0][i],
+    roughness:.9
+   })
+  );
+  crown.position.y=3.1+i*.48;
+  crown.scale.set(1.05,1.15,1);
+  crown.castShadow=true;
+  g.add(crown);
+ }
+
+ g.position.set(x,0,z);
+ g.scale.setScalar(scale);
+ return g;
 }
 
-function showCollection(){
- document.getElementById('collection').innerHTML=
- '<h3>🏆 Sua coleção: '+captured.length+'</h3>'+
- (captured.length?
- captured.map(c=>'⭐ '+c.name+' — '+c.type).join('<br>'):
- 'Nenhum Guardião capturado ainda.');
+function makeBush(x,z,scale=1){
+ const bush=new THREE.Group();
+ for(let i=0;i<4;i++){
+  const m=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(.45,2),
+   leafMat
+  );
+  m.position.set(
+   (Math.random()-.5)*.7,
+   .3+Math.random()*.2,
+   (Math.random()-.5)*.7
+  );
+  bush.add(m);
+ }
+ bush.position.set(x,0,z);
+ bush.scale.setScalar(scale);
+ return bush;
 }
 
-function resize(){
- const w=document.getElementById('game').clientWidth;
- const h=document.getElementById('game').clientHeight;
- camera.aspect=w/h;
- camera.updateProjectionMatrix();
- renderer.setSize(w,h);
+function makeRock(x,z,scale=1){
+ const r=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(.6,1),stoneMat
+ );
+ r.position.set(x,.3*scale,z);
+ r.scale.set(scale,scale*.8,scale);
+ r.rotation.set(Math.random(),Math.random(),Math.random());
+ r.castShadow=true;
+ return r;
 }
-window.addEventListener('resize',resize);
-resize();
 
-function animate(){
+function makeChunk(cx,cz){
+ const key=cx+","+cz;
+ if(chunks.has(key))return;
+
+ const group=new THREE.Group();
+ group.position.set(cx*CHUNK,0,cz*CHUNK);
+
+ // Solo
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(CHUNK,CHUNK),grassMat
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=-.08;
+ ground.receiveShadow=true;
+ group.add(ground);
+
+ // Caminho com variação
+ const path=new THREE.Mesh(
+  new THREE.PlaneGeometry(5.5,CHUNK), 
+  new THREE.MeshStandardMaterial({map:pathTex,roughness:1})
+ );
+ path.rotation.x=-Math.PI/2;
+ path.position.y=-.055;
+ group.add(path);
+
+ // Árvores distribuídas por semente
+ for(let i=0;i<15;i++){
+  const rx=randomSeed(cx*31+i,cz*17+i);
+  const rz=randomSeed(cx*13+i,cz*41+i);
+  const side=rx<.5?-1:1;
+  const x=side*(5+rz*12);
+  const z=-CHUNK/2+rx*CHUNK;
+  const scale=.75+randomSeed(i+cx*7,cz*5+i)*.7;
+  group.add(makeTree(x,z,scale));
+ }
+
+ // Arbustos e pedras
+ for(let i=0;i<16;i++){
+  const x=(randomSeed(i+cx*71,cz*11+i)-.5)*CHUNK;
+  const z=(randomSeed(i+cz*43,cx*17+i)-.5)*CHUNK;
+  if(Math.abs(x)>3){
+   if(i%2===0)group.add(makeBush(x,z,.7+Math.random()*.5));
+   else group.add(makeRock(x,z,.5+Math.random()*.8));
+  }
+ }
+
+ scene.add(group);
+ chunks.set(key,group);
+}
+
+function updateWorld(){
+ const px=Math.floor(player.position.x/CHUNK);
+ const pz=Math.floor(player.position.z/CHUNK);
+
+ // Carrega blocos ao redor
+ for(let x=px-2;x<=px+2;x++){
+  for(let z=pz-2;z<=pz+2;z++){
+   makeChunk(x,z);
+  }
+ }
+
+ // Descarta blocos muito distantes
+ for(const [key,group] of chunks){
+  const [x,z]=key.split(",").map(Number);
+  if(Math.abs(x-px)>3||Math.abs(z-pz)>3){
+   scene.remove(group);
+   chunks.delete(key);
+   disposeGroup(group);
+  }
+ }
+}
+
+function disposeGroup(group){
+ group.traverse(o=>{
+  if(o.geometry)o.geometry.dispose();
+ });
+}
+
+updateWorld();
+
+/* =========================================
+   PERSONAGEM DO JOGADOR
+========================================= */
+
+const skinMat=new THREE.MeshStandardMaterial({
+ color:0xd9a77d,roughness:.72
+});
+const shirtMat=new THREE.MeshStandardMaterial({
+ color:0x247caa,roughness:.7
+});
+const pantsMat=new THREE.MeshStandardMaterial({
+ color:0x263d65,roughness:.85
+});
+const bootMat=new THREE.MeshStandardMaterial({
+ color:0x34251f,roughness:.9
+});
+
+function capsule(material,radius,length){
+ const mesh=new THREE.Mesh(
+  new THREE.CapsuleGeometry(radius,length,6,12),material
+ );
+ mesh.castShadow=true;
+ return mesh;
+}
+
+const player=new THREE.Group();
+const torso=capsule(shirtMat,.31,.55);
+torso.position.y=1.05;
+player.add(torso);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.29,24,20),skinMat
+);
+head.position.y=1.75;
+head.castShadow=true;
+player.add(head);
+
+const hair=new THREE.Mesh(
+ new THREE.SphereGeometry(.3,20,16,0,Math.PI*2,0,Math.PI/2),
+ new THREE.MeshStandardMaterial({color:0x39251b,roughness:.95})
+);
+hair.position.y=1.88;
+player.add(hair);
+
+const cap=new THREE.Mesh(
+ new THREE.CylinderGeometry(.3,.34,.12,16),
+ new THREE.MeshStandardMaterial({color:0x164a9a})
+);
+cap.position.y=2.02;
+player.add(cap);
+
+const eyeMat=new THREE.MeshBasicMaterial({color:0x17232b});
+for(const x of [-.105,.105]){
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,10,10),eyeMat);
+ eye.position.set(x,1.77,.26);
+ player.add(eye);
+}
+
+function makeLimb(material,radius,length){
+ const pivot=new THREE.Group();
+ const part=capsule(material,radius,length);
+ part.position.y=-length*.48;
+ pivot.add(part);
+ const joint=new THREE.Mesh(
+  new THREE.SphereGeometry(radius*1.03,12,12),material
+ );
+ joint.position.y=-length*.9;
+ pivot.add(joint);
+ return pivot;
+}
+
+const parts={
+ leftArm:makeLimb(shirtMat,.115,.43),
+ rightArm:makeLimb(shirtMat,.115,.43),
+ leftLeg:makeLimb(pantsMat,.145,.48),
+ rightLeg:makeLimb(pantsMat,.145,.48)
+};
+
+parts.leftArm.position.set(-.38,1.35,0);
+parts.rightArm.position.set(.38,1.35,0);
+parts.leftLeg.position.set(-.18,.67,0);
+parts.rightLeg.position.set(.18,.67,0);
+
+Object.values(parts).forEach(p=>player.add(p));
+
+const hands=[];
+for(const side of [-1,1]){
+ const hand=new THREE.Mesh(
+  new THREE.SphereGeometry(.13,14,12),skinMat
+ );
+ hand.position.set(side*.4,.87,0);
+ player.add(hand);
+ hands.push(hand);
+
+ const foot=new THREE.Mesh(
+  new THREE.BoxGeometry(.26,.16,.4),bootMat
+ );
+ foot.position.set(side*.18,.12,.08);
+ foot.castShadow=true;
+ player.add(foot);
+}
+
+player.position.set(0,0,0);
+scene.add(player);
+
+/* =========================================
+   ESTADO E PROGRESSÃO
+========================================= */
+
+const save=JSON.parse(localStorage.getItem("mg_save")||"{}");
+
+const state={
+ hp:save.hp??100,
+ maxHp:100,
+ mp:save.mp??100,
+ maxMp:100,
+ xp:save.xp??0,
+ level:save.level??1,
+ coins:save.coins??0,
+ potions:save.potions??3,
+ captured:save.captured??[],
+ running:false,
+ sound:true,
+ attackCooldown:0,
+ skillCooldown:0,
+ skill2Cooldown:0,
+ hurtCooldown:0
+};
+
+function saveGame(){
+ localStorage.setItem("mg_save",JSON.stringify({
+  hp:state.hp,mp:state.mp,xp:state.xp,
+  level:state.level,coins:state.coins,
+  potions:state.potions,captured:state.captured
+ }));
+}
+
+function updateHUD(){
+ $("hpText").textContent=Math.ceil(state.hp)+" / "+state.maxHp;
+ $("mpText").textContent=Math.ceil(state.mp)+" / "+state.maxMp;
+ $("hpBar").style.width=(state.hp/state.maxHp*100)+"%";
+ $("mpBar").style.width=(state.mp/state.maxMp*100)+"%";
+ $("xpBar").style.width=(state.xp/100*100)+"%";
+ $("levelText").textContent="NÍVEL "+state.level+" · Aventureiro";
+ $("coins").textContent=state.coins;
+ $("count").textContent=state.captured.length;
+ $("coordinates").textContent=
+  Math.floor(player.position.x)+", "+Math.floor(player.position.z);
+}
+
+function gainXP(amount){
+ state.xp+=amount;
+ while(state.xp>=100){
+  state.xp-=100;
+  state.level++;
+  state.maxHp+=10;
+  state.maxMp+=10;
+  state.hp=state.maxHp;
+  state.mp=state.maxMp;
+  say("⭐ SUBIU DE NÍVEL! Agora você é nível "+state.level);
+  soundEffect("level");
+ }
+ updateHUD();
+ saveGame();
+}
+
+/* =========================================
+   CRIATURAS E INIMIGOS
+========================================= */
+
+const species=[
+ {name:"Folhito",type:"Natureza",color:0x68c95a,accent:0xb7f17a},
+ {name:"Braseon",type:"Fogo",color:0xef7135,accent:0xffd04d},
+ {name:"Aquari",type:"Água",color:0x38a9e9,accent:0xb5f2ff},
+ {name:"Pedrux",type:"Terra",color:0x9b8060,accent:0xd7c095},
+ {name:"Lumina",type:"Luz",color:0xe6d95e,accent:0xffffff},
+ {name:"Venturi",type:"Ar",color:0x9edee1,accent:0xffffff},
+ {name:"Sombrim",type:"Sombra",color:0x755b9f,accent:0xd6b2ff}
+];
+
+const enemies=[];
+let selectedEnemy=null;
+
+function createMonster(data){
+ const group=new THREE.Group();
+ const material=new THREE.MeshStandardMaterial({
+  color:data.color,roughness:.55
+ });
+
+ const body=new THREE.Mesh(
+  new THREE.SphereGeometry(.58,24,20),material
+ );
+ body.scale.set(1,1.1,.85);
+ body.position.y=.75;
+ body.castShadow=true;
+ group.add(body);
+
+ const belly=new THREE.Mesh(
+  new THREE.SphereGeometry(.34,16,12),
+  new THREE.MeshStandardMaterial({color:0xf0e6d3})
+ );
+ belly.scale.set(1,.7,.35);
+ belly.position.set(0,.6,.43);
+ group.add(belly);
+
+ for(const x of [-.2,.2]){
+  const eye=new THREE.Mesh(
+   new THREE.SphereGeometry(.1,12,12),
+   new THREE.MeshBasicMaterial({color:0xffffff})
+  );
+  eye.position.set(x,1,.48);
+  group.add(eye);
+
+  const pupil=new THREE.Mesh(
+   new THREE.SphereGeometry(.05,10,10),
+   eyeMat
+  );
+  pupil.position.set(x,1,.56);
+  group.add(pupil);
+ }
+
+ const limbs=[];
+ for(const side of [-1,1]){
+  const arm=makeLimb(material,.1,.32);
+  arm.position.set(side*.49,.85,0);
+  group.add(arm);
+  limbs.push(arm);
+
+  const leg=makeLimb(material,.12,.28);
+  leg.position.set(side*.22,.37,0);
+  group.add(leg);
+  limbs.push(leg);
+ }
+
+ group.userData={
+  name:data.name,
+  type:data.type,
+  hp:50+state.level*8,
+  maxHp:50+state.level*8,
+  damage:5+state.level*2,
+  limbs,
+  phase:Math.random()*10,
+  speed:1.1+Math.random()*.5
+ };
+
+ return group;
+}
+
+function spawnEnemy(){
+ if(enemies.length>=8)return;
+
+ const angle=Math.random()*Math.PI*2;
+ const distance=12+Math.random()*13;
+ const x=player.position.x+Math.sin(angle)*distance;
+ const z=player.position.z+Math.cos(angle)*distance;
+ const data=species[Math.floor(Math.random()*species.length)];
+
+ const mob=createMonster(data);
+ mob.position.set(x,0,z);
+ scene.add(mob);
+ enemies.push(mob);
+}
+
+function removeEnemy(enemy){
+ scene.remove(enemy);
+ const i=enemies.indexOf(enemy);
+ if(i>=0)enemies.splice(i,1);
+ if(selectedEnemy===enemy)selectedEnemy=null;
+}
+
+/* =========================================
+   EFEITOS E ÁUDIO
+========================================= */
+
+let audio=null;
+
+function startAudio(){
+ if(!state.sound||audio)return;
+ try{
+  audio=new(window.AudioContext||window.webkitAudioContext)();
+ }catch(e){}
+}
+
+function beep(freq,duration=.15,type="sine",volume=.05){
+ if(!state.sound||!audio)return;
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
+ osc.type=type;
+ osc.frequency.value=freq;
+ gain.gain.setValueAtTime(volume,audio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+ osc.connect(gain);
+ gain.connect(audio.destination);
+ osc.start();
+ osc.stop(audio.currentTime+duration);
+}
+
+function soundEffect(kind){
+ if(!state.sound)return;
+ startAudio();
+ if(kind==="attack"){
+  beep(180,.13,"sawtooth");
+  setTimeout(()=>beep(350,.1),60);
+ }
+ if(kind==="skill"){
+  beep(380,.2,"triangle");
+  setTimeout(()=>beep(720,.25),100);
+  setTimeout(()=>beep(950,.3),180);
+ }
+ if(kind==="hit")beep(100,.2,"square");
+ if(kind==="level"){
+  [440,550,660,880].forEach((n,i)=>setTimeout(()=>beep(n,.3),i*120));
+ }
+ if(kind==="heal"){
+  [500,650,800].forEach((n,i)=>setTimeout(()=>beep(n,.25),i*100));
+ }
+}
+
+function toggleSound(){
+ state.sound=!state.sound;
+ if(!state.sound&&audio){
+  audio.close();
+  audio=null;
+ }
+ say(state.sound?"Som ativado":"Som desativado");
+ if(state.sound)startAudio();
+}
+
+/* =========================================
+   PARTÍCULAS
+========================================= */
+
+const particles=[];
+
+function burst(position,color,count=16){
+ for(let i=0;i<count;i++){
+  const mesh=new THREE.Mesh(
+   new THREE.SphereGeometry(.07,6,6),
+   new THREE.MeshBasicMaterial({color,transparent:true})
+  );
+  mesh.position.copy(position);
+  scene.add(mesh);
+  particles.push({
+   mesh,
+   velocity:new THREE.Vector3(
+    (Math.random()-.5)*4,
+    Math.random()*4,
+    (Math.random()-.5)*4
+   ),
+   life:1
+  });
+ }
+}
+
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.life-=dt*1.5;
+  p.mesh.position.addScaledVector(p.velocity,dt);
+  p.velocity.y-=4*dt;
+  p.mesh.scale.setScalar(Math.max(0,p.life));
+  if(p.life<=0){
+   scene.remove(p.mesh);
+   p.mesh.geometry.dispose();
+   particles.splice(i,1);
+  }
+ }
+}
+
+/* =========================================
+   COMBATE MOBA
+========================================= */
+
+function nearestEnemy(range=5){
+ let best=null,bestD=range;
+ for(const e of enemies){
+  const d=e.position.distanceTo(player.position);
+  if(d<bestD){best=e;bestD=d}
+ }
+ return best;
+}
+
+function damageEnemy(enemy,damage,color=0xffbd55){
+ if(!enemy)return;
+ enemy.userData.hp-=damage;
+ burst(enemy.position.clone().add(new THREE.Vector3(0,1,0)),color,8);
+ soundEffect("hit");
+
+ if(enemy.userData.hp<=0){
+  const name=enemy.userData.name;
+  removeEnemy(enemy);
+  state.coins+=5+Math.floor(Math.random()*8);
+  gainXP(25);
+  say("🏆 Você derrotou "+name+"! Ganhou experiência e moedas.");
+  saveGame();
+ }else{
+  selectedEnemy=enemy;
+  $("target").textContent=
+   enemy.userData.name+" · Vida "+Math.ceil(enemy.userData.hp);
+ }
+}
+
+function basicAttack(){
+ startAudio();
+ if(state.attackCooldown>0)return;
+
+ const enemy=nearestEnemy(5);
+ if(!enemy){
+  say("Nenhum inimigo por perto.");
+  return;
+ }
+ state.attackCooldown=.55;
+ player.rotation.y=Math.atan2(
+  enemy.position.x-player.position.x,
+  enemy.position.z-player.position.z
+ );
+ damageEnemy(enemy,14+state.level*2,0xffc45b);
+ soundEffect("attack");
+ burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0xffc45b,5);
+}
+
+function skillOne(){
+ startAudio();
+ if(state.skillCooldown>0)return;
+ if(state.mp<25){say("Mana insuficiente!");return}
+
+ state.mp-=25;
+ state.skillCooldown=5;
+
+ const enemy=nearestEnemy(8);
+ burst(
+  player.position.clone().add(new THREE.Vector3(0,1,0)),
+  0xff6a27,30
+ );
+
+ if(enemy)damageEnemy(enemy,35+state.level*4,0xff782c);
+ else say("🔥 Rajada elemental lançada!");
+
+ soundEffect("skill");
+ updateHUD();
+}
+
+function skillTwo(){
+ startAudio();
+ if(state.skill2Cooldown>0)return;
+ if(state.mp<30){say("Mana insuficiente!");return}
+
+ state.mp-=30;
+ state.skill2Cooldown=8;
+
+ const range=9;
+ const nearby=enemies.filter(
+  e=>e.position.distanceTo(player.position)<range
+ );
+
+ burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0x54cfff,40);
+ nearby.forEach(e=>damageEnemy(e,24+state.level*3,0x54cfff));
+
+ if(!nearby.length)say("💨 Onda de vento liberada!");
+ soundEffect("skill");
+ updateHUD();
+}
+
+function usePotion(){
+ if(state.potions<=0){say("Você não tem poções!");return}
+ if(state.hp>=state.maxHp){say("Sua vida já está cheia!");return}
+ state.potions--;
+ state.hp=Math.min(state.maxHp,state.hp+45);
+ burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0x4dff88,25);
+ soundEffect("heal");
+ say("Poção utilizada! Vida recuperada.");
+ updateHUD();
+ saveGame();
+}
+
+/* =========================================
+   IA DOS INIMIGOS
+========================================= */
+
+function updateEnemies(dt,time){
+ for(const enemy of [...enemies]){
+  const data=enemy.userData;
+  const dx=player.position.x-enemy.position.x;
+  const dz=player.position.z-enemy.position.z;
+  const dist=Math.hypot(dx,dz);
+
+  data.phase+=dt*4;
+
+  // Respiração e movimento
+  enemy.position.y=.04+Math.sin(data.phase)*.07;
+  enemy.rotation.z=Math.sin(data.phase*.7)*.06;
+
+  data.limbs[0].rotation.x=Math.sin(data.phase)*.45;
+  data.limbs[1].rotation.x=-Math.sin(data.phase)*.45;
+  data.limbs[2].rotation.x=-Math.sin(data.phase)*.45;
+  data.limbs[3].rotation.x=Math.sin(data.phase)*.45;
+
+  if(dist<14&&dist>1.5){
+   enemy.position.x+=(dx/dist)*data.speed*dt;
+   enemy.position.z+=(dz/dist)*data.speed*dt;
+   enemy.rotation.y=Math.atan2(dx,dz);
+  }
+
+  if(dist<1.65&&state.hurtCooldown<=0){
+   state.hp=Math.max(0,state.hp-data.damage);
+   state.hurtCooldown=.9;
+   say("⚠️ Você recebeu um ataque!");
+   updateHUD();
+
+   if(state.hp<=0){
+    state.hp=50;
+    player.position.set(0,0,0);
+    say("Você foi derrotado e voltou ao acampamento.");
+    updateHUD();
+   }
+  }
+ }
+}
+
+/* =========================================
+   JOYSTICK VIRTUAL
+========================================= */
+
+const joy=$("joystick");
+const stick=$("stick");
+
+let joyActive=false;
+let joyX=0,joyY=0;
+
+function updateJoystick(e){
+ const r=joy.getBoundingClientRect();
+ const cx=r.left+r.width/2;
+ const cy=r.top+r.height/2;
+ let dx=e.clientX-cx;
+ let dy=e.clientY-cy;
+ const max=39;
+ const len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ joyX=dx/max;
+ joyY=dy/max;
+ stick.style.transform=`translate(${dx}px,${dy}px)`;
+}
+
+joy.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ e.stopPropagation();
+ joyActive=true;
+ joy.setPointerCapture(e.pointerId);
+ updateJoystick(e);
+ startAudio();
+});
+joy.addEventListener("pointermove",e=>{
+ if(!joyActive)return;
+ e.preventDefault();
+ updateJoystick(e);
+});
+function resetJoystick(){
+ joyActive=false;
+ joyX=0;joyY=0;
+ stick.style.transform="translate(0,0)";
+}
+joy.addEventListener("pointerup",resetJoystick);
+joy.addEventListener("pointercancel",resetJoystick);
+
+/* =========================================
+   CÂMERA 360 GRAUS
+========================================= */
+
+let yaw=0;
+let pitch=.28;
+let cameraDistance=8;
+let cameraDragging=false;
+let lastX=0,lastY=0;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ cameraDragging=true;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(!cameraDragging)return;
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
+ yaw-=dx*.006;
+ pitch=clamp(pitch+dy*.004,-.15,.85);
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
+renderer.domElement.addEventListener("pointerup",()=>cameraDragging=false);
+renderer.domElement.addEventListener("pointercancel",()=>cameraDragging=false);
+
+/* =========================================
+   CONTROLES E MOVIMENTO
+========================================= */
+
+function toggleRun(){
+ state.running=!state.running;
+ say(state.running?"Corrida ativada":"Corrida desativada");
+}
+
+const keys={};
+window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key===" ")jump();
+});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+let verticalVelocity=0;
+let onGround=true;
+let walkTime=0;
+
+function jump(){
+ if(!onGround)return;
+ verticalVelocity=6.5;
+ onGround=false;
+}
+
+function updatePlayer(dt){
+ let forward=-joyY;
+ let sideways=joyX;
+
+ if(keys["w"]||keys["arrowup"])forward=1;
+ if(keys["s"]||keys["arrowdown"])forward=-1;
+ if(keys["a"]||keys["arrowleft"])sideways=-1;
+ if(keys["d"]||keys["arrowright"])sideways=1;
+
+ const moving=Math.hypot(forward,sideways)>.12;
+ const speed=state.running?8.5:5;
+
+ if(moving){
+  // Direção relativa à câmera
+  const fx=-Math.sin(yaw);
+  const fz=-Math.cos(yaw);
+  const rx=Math.cos(yaw);
+  const rz=-Math.sin(yaw);
+
+  let mx=fx*forward+rx*sideways;
+  let mz=fz*forward+rz*sideways;
+  const len=Math.hypot(mx,mz)||1;
+  mx/=len;mz/=len;
+
+  player.position.x+=mx*speed*dt;
+  player.position.z+=mz*speed*dt;
+
+  player.rotation.y=Math.atan2(mx,mz);
+  walkTime+=dt*(state.running?13:8);
+ }else{
+  walkTime+=dt*2;
+ }
+
+ const swing=moving?Math.sin(walkTime)*.75:Math.sin(walkTime)*.035;
+ parts.leftArm.rotation.x=swing;
+ parts.rightArm.rotation.x=-swing;
+ parts.leftLeg.rotation.x=-swing;
+ parts.rightLeg.rotation.x=swing;
+
+ // Salto e gravidade
+ verticalVelocity-=16*dt;
+ player.position.y+=verticalVelocity*dt;
+ if(player.position.y<=0){
+  player.position.y=0;
+  verticalVelocity=0;
+  onGround=true;
+ }
+
+ // Movimento suave do corpo
+ torso.position.y=1.05+(moving?Math.abs(Math.sin(walkTime*2))*.035:0);
+
+ updateWorld();
+}
+
+/* =========================================
+   MINIMAPA
+========================================= */
+
+const mini=$("minimap");
+const mctx=mini.getContext("2d");
+
+function drawMiniMap(){
+ mctx.clearRect(0,0,150,150);
+ mctx.fillStyle="#244c36";
+ mctx.fillRect(0,0,150,150);
+
+ mctx.strokeStyle="#a58c61";
+ mctx.lineWidth=9;
+ mctx.beginPath();
+ mctx.moveTo(75,0);
+ mctx.lineTo(75,150);
+ mctx.stroke();
+
+ for(const e of enemies){
+  const dx=(e.position.x-player.position.x)*2;
+  const dz=(e.position.z-player.position.z)*2;
+  const x=clamp(75+dx,4,146);
+  const y=clamp(75+dz,4,146);
+  mctx.fillStyle="#ff574e";
+  mctx.beginPath();
+  mctx.arc(x,y,3,0,Math.PI*2);
+  mctx.fill();
+ }
+
+ mctx.fillStyle="#fff";
+ mctx.beginPath();
+ mctx.arc(75,75,5,0,Math.PI*2);
+ mctx.fill();
+ mctx.strokeStyle="#55ffbf";
+ mctx.lineWidth=2;
+ mctx.stroke();
+}
+
+/* =========================================
+   INVENTÁRIO
+========================================= */
+
+function openInventory(){
+ const box=$("inventory");
+ box.style.display="block";
+ const items=$("inventoryItems");
+ items.innerHTML="";
+
+ const list=[
+  ["❤️ Poções de vida",state.potions],
+  ["🪙 Moedas",state.coins],
+  ["⭐ Nível",state.level],
+  ["✦ Guardiões capturados",state.captured.length]
+ ];
+
+ list.forEach(([name,value])=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const a=document.createElement("span");
+  a.textContent=name;
+  const b=document.createElement("b");
+  b.textContent=value;
+  div.append(a,b);
+  items.appendChild(div);
+ });
+
+ const title=document.createElement("h3");
+ title.textContent="Seus Guardiões";
+ items.appendChild(title);
+
+ if(state.captured.length===0){
+  const p=document.createElement("p");
+  p.textContent="Você ainda não capturou Guardiões.";
+  items.appendChild(p);
+ }else{
+  state.captured.forEach(n=>{
+   const p=document.createElement("div");
+   p.className="item";
+   p.textContent="✦ "+n;
+   items.appendChild(p);
+  });
+ }
+}
+
+function closeInventory(){
+ $("inventory").style.display="none";
+}
+
+/* =========================================
+   CAPTURA DE GUARDIÕES
+========================================= */
+
+let wildGuardian=null;
+
+function encounterGuardian(){
+ if(wildGuardian)return;
+
+ const data=species[Math.floor(Math.random()*species.length)];
+ wildGuardian=createMonster(data);
+ wildGuardian.position.set(
+  player.position.x+Math.random()*7-3.5,
+  0,
+  player.position.z-7
+ );
+ scene.add(wildGuardian);
+
+ $("target").textContent="✨ Guardião selvagem: "+data.name;
+ say("Um "+data.name+" apareceu! Aproxime-se para capturá-lo.");
+}
+
+function captureGuardian(){
+ if(!wildGuardian){
+  say("Não há Guardião selvagem por perto.");
+  return;
+ }
+ if(wildGuardian.position.distanceTo(player.position)>8){
+  say("Aproxime-se do Guardião para capturá-lo.");
+  return;
+ }
+
+ const data=wildGuardian.userData;
+ const success=Math.random()<.72;
+
+ if(success){
+  state.captured.push(data.name);
+  state.coins+=10;
+  gainXP(20);
+  say("🌟 "+data.name+" entrou para sua equipe!");
+  burst(wildGuardian.position.clone().add(new THREE.Vector3(0,1,0)),0x5df8ff,30);
+  scene.remove(wildGuardian);
+  wildGuardian=null;
+  $("target").textContent="";
+  updateHUD();
+  saveGame();
+ }else{
+  say(data.name+" escapou! Tente novamente.");
+  burst(wildGuardian.position.clone().add(new THREE.Vector3(0,1,0)),0xaaaaaa,12);
+ }
+}
+
+/* =========================================
+   MENSAGENS
+========================================= */
+
+let messageTimer=0;
+function say(text){
+ $("message").textContent=text;
+ messageTimer=4;
+}
+
+/* =========================================
+   CICLO DE DIA E NOITE
+========================================= */
+
+let dayTime=0;
+
+function updateDay(dt){
+ dayTime+=dt*.012;
+ const light=(Math.sin(dayTime)+1)/2;
+ const night=1-light;
+
+ sun.intensity=.35+light*2;
+ hemi.intensity=.55+light*1.4;
+
+ const dayColor=new THREE.Color(0x8bcbd0);
+ const nightColor=new THREE.Color(0x101e39);
+ scene.background.copy(nightColor).lerp(dayColor,light);
+ scene.fog.color.copy(scene.background);
+
+ $("weather").textContent=light<.25?"Noite":light<.45?"Entardecer":"Dia";
+}
+
+/* =========================================
+   REGENERAÇÃO
+========================================= */
+
+let regenTimer=0;
+let spawnTimer=0;
+let saveTimer=0;
+
+function updateRegeneration(dt){
+ regenTimer+=dt;
+ if(regenTimer>1){
+  regenTimer=0;
+  state.mp=Math.min(state.maxMp,state.mp+2);
+  if(state.hp>0&&state.hp<state.maxHp){
+   state.hp=Math.min(state.maxHp,state.hp+.3);
+  }
+  updateHUD();
+ }
+}
+
+/* =========================================
+   BOTÕES
+========================================= */
+
+$("attackBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();basicAttack();
+});
+$("skill1").addEventListener("pointerdown",e=>{
+ e.preventDefault();skillOne();
+});
+$("skill2").addEventListener("pointerdown",e=>{
+ e.preventDefault();skillTwo();
+});
+$("healBtn").addEventListener("pointerdown",e=>{
+ e.preventDefault();usePotion();
+});
+
+// Botão de captura aparece ao encontrar criatura
+$("target").addEventListener("click",captureGuardian);
+
+/* =========================================
+   LOOP PRINCIPAL
+========================================= */
+
+let previous=performance.now();
+let totalTime=0;
+
+function animate(now){
  requestAnimationFrame(animate);
- if(monster){
-  monster.position.y=.9+Math.sin(performance.now()*.002)*.12;
-  monster.rotation.y+=.005;
+
+ const dt=Math.min((now-previous)/1000,.04);
+ previous=now;
+ totalTime+=dt;
+
+ updatePlayer(dt);
+ updateEnemies(dt,totalTime);
+ updateParticles(dt);
+ updateDay(dt);
+ updateRegeneration(dt);
+
+ state.attackCooldown=Math.max(0,state.attackCooldown-dt);
+ state.skillCooldown=Math.max(0,state.skillCooldown-dt);
+ state.skill2Cooldown=Math.max(0,state.skill2Cooldown-dt);
+ state.hurtCooldown=Math.max(0,state.hurtCooldown-dt);
+
+ // Câmera acompanha o jogador
+ const target=new THREE.Vector3(
+  player.position.x,
+  player.position.y+1.2,
+  player.position.z
+ );
+
+ const desired=new THREE.Vector3(
+  target.x+Math.sin(yaw)*Math.cos(pitch)*cameraDistance,
+  target.y+Math.sin(pitch)*cameraDistance,
+  target.z+Math.cos(yaw)*Math.cos(pitch)*cameraDistance
+ );
+
+ camera.position.lerp(desired,1-Math.exp(-5*dt));
+ camera.lookAt(target);
+
+ // Aparição gradual de inimigos
+ spawnTimer+=dt;
+ if(spawnTimer>8){
+  spawnTimer=0;
+  spawnEnemy();
  }
+
+ // Encontro ocasional com Guardiões
+ if(!wildGuardian&&Math.random()<dt*.006){
+  encounterGuardian();
+ }
+
+ // Atualização do minimapa
+ if(Math.floor(totalTime*4)!==Math.floor((totalTime-dt)*4)){
+  drawMiniMap();
+ }
+
+ if(messageTimer>0){
+  messageTimer-=dt;
+  if(messageTimer<=0)$("message").textContent="Explore livremente o mundo!";
+ }
+
+ saveTimer+=dt;
+ if(saveTimer>15){
+  saveTimer=0;
+  saveGame();
+ }
+
  renderer.render(scene,camera);
 }
-animate();
 
-window.explore=explore;
-window.capture=capture;
-window.showCollection=showCollection;
+/* INICIALIZAÇÃO */
+updateHUD();
+updateWorld();
+drawMiniMap();
+say("🌎 Mundo aberto carregado! Explore livremente.");
+requestAnimationFrame(animate);
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+});
+
 </script>
 </body>
 </html>
