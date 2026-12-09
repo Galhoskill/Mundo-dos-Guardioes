@@ -1,205 +1,86 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07140f">
-<title>Mundo dos Guardiões — Edição Suprema 3D</title>
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<title>Mundo dos Guardiões 3D — Edição Suprema</title>
 <style>
-:root{--gold:#ffd66b;--cyan:#6ef3ff;--glass:rgba(7,18,16,.82);--line:rgba(255,255,255,.2)}
+:root{--gold:#ffd66b;--glass:rgba(7,18,16,.86);--line:#ffffff35}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07140f;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
-body{touch-action:none}canvas{display:block;width:100%;height:100%;outline:0}
-#game{position:fixed;inset:0}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07140f;color:white;font-family:system-ui,Arial;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;user-select:none}
-.panel{background:linear-gradient(135deg,rgba(5,19,16,.9),rgba(13,35,29,.68));border:1px solid var(--line);box-shadow:0 8px 28px #0006;backdrop-filter:blur(10px);border-radius:14px}
-#topLeft{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));width:min(235px,58vw);padding:10px 12px}
-.name{font-size:12px;letter-spacing:1.6px;color:#d9e9d8;font-weight:800}
-.level{float:right;color:var(--gold);font-weight:800;font-size:12px}
-.bar{height:8px;background:#ffffff20;border-radius:10px;overflow:hidden;margin-top:6px}
-.fill{height:100%;width:100%;border-radius:10px;transition:width .2s}
-#hp{background:linear-gradient(90deg,#d83d43,#ff7770)}
-#stamina{background:linear-gradient(90deg,#3cd070,#98ff98)}
-#xp{background:linear-gradient(90deg,#49a8ff,#8be4ff)}
-#stats{display:flex;justify-content:space-between;font-size:10px;color:#d8e6df;margin-top:5px}
-#topRight{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;pointer-events:auto}
-.iconBtn{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);color:white;background:var(--glass);font-size:18px;cursor:pointer}
-#objective{position:absolute;top:calc(88px + env(safe-area-inset-top));left:12px;padding:8px 11px;max-width:225px;font-size:11px;color:#e8f2e9}
-#objective b{color:var(--gold);display:block;font-size:10px;letter-spacing:1px;margin-bottom:3px}
-#timeBadge{position:absolute;top:calc(58px + env(safe-area-inset-top));right:112px;padding:5px 10px;font-size:11px;font-weight:700;color:#ffe6a5}
-#bottomLeft{position:absolute;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));width:140px;height:140px;pointer-events:auto;touch-action:none}
-#stickBase{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffffff12,#07140f88);border:1px solid #ffffff38;box-shadow:inset 0 0 22px #0007;touch-action:none}
-#stick{position:absolute;width:58px;height:58px;border-radius:50%;left:41px;top:41px;background:linear-gradient(145deg,#d8f0db,#6c9c84);border:2px solid #fff9;box-shadow:0 5px 18px #0009;pointer-events:none}
-#actions{position:absolute;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,62px);gap:9px;pointer-events:auto;align-items:end}
-.action{width:62px;height:62px;border-radius:50%;border:1px solid #ffffff65;background:radial-gradient(circle at 35% 25%,#557e69,#102c22 72%);color:white;font-weight:800;font-size:10px;box-shadow:0 5px 18px #0009;cursor:pointer;touch-action:none}
-.action.primary{width:76px;height:76px;grid-row:span 2;border-color:#ffe19a;background:radial-gradient(circle at 35% 25%,#d9a84d,#513b1d 75%);font-size:12px}
-.action.build{border-color:#8ef5ff;background:radial-gradient(circle at 35% 25%,#2d7d8a,#0e2c33 72%)}
-.action:active,.iconBtn:active{transform:scale(.93);filter:brightness(1.25)}
-#toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);padding:10px 16px;border-radius:20px;background:#07140ff0;border:1px solid #ffffff40;color:#fff;font-size:13px;opacity:0;transition:.25s;white-space:nowrap;z-index:20}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#startScreen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#183e2ce6,#050e0cf5);pointer-events:auto;padding:24px;z-index:30}
-#startCard{width:min(450px,100%);padding:26px;text-align:center}
-#startCard h1{font-size:clamp(26px,7vw,42px);line-height:1.05;margin:8px 0;color:#f4e6b8;text-shadow:0 4px 20px #000}
-#startCard p{color:#d2e0d5;font-size:13px;line-height:1.55}
-#startCard button,.menuBtn{border:1px solid #ffe6a5;border-radius:12px;padding:13px 22px;background:linear-gradient(135deg,#d7a84f,#785326);color:#1a160c;font-weight:900;font-size:14px;cursor:pointer;margin-top:6px}
-.modal{position:absolute;inset:0;background:#020906de;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto;z-index:25;overflow-y:auto}
-.modal .panel{width:min(440px,100%);padding:20px}
-.modal h2{margin:0 0 12px;color:var(--gold)}
-.gridItems{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
-.item{border:1px solid #ffffff28;background:#ffffff0d;border-radius:10px;padding:10px 6px;text-align:center;font-size:11px}
-.item strong{display:block;font-size:22px;margin-bottom:4px}
-.craftBtn{margin-top:6px;width:100%;padding:5px;border-radius:7px;border:1px solid #ffe19a;background:#3a5f4c;color:#fff;font-size:10px;font-weight:700;cursor:pointer}
-#minimap{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;border:2px solid #ffffff70;background:#10251bcc;overflow:hidden;box-shadow:0 4px 14px #0008}
+.panel{background:linear-gradient(135deg,#051310ed,#102d24d9);border:1px solid var(--line);box-shadow:0 8px 28px #0007;backdrop-filter:blur(8px);border-radius:13px}
+#topLeft{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));width:min(230px,58vw);padding:9px 11px}
+.name{font-size:11px;letter-spacing:1.5px;font-weight:900}.level{float:right;color:var(--gold)}
+.bar{height:8px;background:#ffffff25;border-radius:9px;overflow:hidden;margin-top:6px}.fill{height:100%;width:100%;transition:width .15s}
+#hp{background:linear-gradient(90deg,#c8323d,#ff8277)}#stamina{background:linear-gradient(90deg,#2ebc68,#a4ff9e)}#xp{background:linear-gradient(90deg,#398bff,#8be4ff)}
+#stats{display:flex;justify-content:space-between;font-size:10px;margin-top:5px;color:#dbe9df}
+#topRight{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:7px;pointer-events:auto}
+.iconBtn{width:41px;height:41px;border-radius:12px;border:1px solid var(--line);color:white;background:var(--glass);font-size:18px}
+#objective{position:absolute;left:10px;top:calc(88px + env(safe-area-inset-top));padding:8px 10px;max-width:220px;font-size:10px}
+#objective b{display:block;color:var(--gold);font-size:10px;margin-bottom:3px}
+#timeBadge{position:absolute;right:112px;top:calc(58px + env(safe-area-inset-top));padding:5px 9px;font-size:10px}
+#minimap{position:absolute;right:10px;top:calc(61px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;border:2px solid #ffffff80;overflow:hidden;background:#10251b}
 #mapCanvas{width:100%;height:100%}
-#hint{position:absolute;bottom:calc(168px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:10px;color:#e9f1e8;background:#07140fa8;padding:6px 12px;border-radius:20px;white-space:nowrap}
-
-/* --- ESTILO MINECRAFT PARA OPÇÕES E CONTROLES --- */
-#settings{
-  font-family:'VT323',monospace;
-  background-color:rgba(15,15,15,.92);
-  background-image:
-    linear-gradient(45deg,#141414 25%,transparent 25%),
-    linear-gradient(-45deg,#141414 25%,transparent 25%),
-    linear-gradient(45deg,transparent 75%,#141414 75%),
-    linear-gradient(-45deg,transparent 75%,#141414 75%);
-  background-size:32px 32px;
-  background-position:0 0,0 16px,16px -16px,-16px 0;
-}
-.mc-container{width:100%;max-width:660px;text-align:center;margin:auto}
-.mc-title{font-size:36px;letter-spacing:1px;margin-bottom:20px;text-shadow:3px 3px 0 #3f3f3f;color:#fff}
-.mc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
-.mc-full-row{grid-column:span 2}
-.mc-btn{
-  font-family:'VT323',monospace;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;
-  background-color:#727272;border:2px solid #000;
-  box-shadow:inset 3px 3px 0 #a8a8a8,inset -3px -3px 0 #4b4b4b;
-  padding:8px 14px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;height:46px;width:100%
-}
-.mc-btn:hover{background-color:#7e88bf;color:#ffffa0;text-shadow:2px 2px 0 #3f3f28;box-shadow:inset 3px 3px 0 #bdc6ff,inset -3px -3px 0 #4e5685}
-.mc-btn:active{box-shadow:inset 3px 3px 0 #4b4b4b,inset -3px -3px 0 #a8a8a8;transform:translateY(1px)}
-.mc-slider-wrapper{
-  position:relative;background-color:#000;border:2px solid #000;
-  box-shadow:inset 2px 2px 0 #333,inset -2px -2px 0 #555;height:46px;display:flex;align-items:center;justify-content:center
-}
-.mc-slider-label{position:absolute;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;pointer-events:none;z-index:2}
-input[type="range"].mc-slider{-webkit-appearance:none;appearance:none;width:100%;height:100%;background:transparent;cursor:pointer;z-index:1;margin:0}
-input[type="range"].mc-slider::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;width:18px;height:42px;background-color:#727272;border:2px solid #000;
-  box-shadow:inset 2px 2px 0 #a8a8a8,inset -2px -2px 0 #4b4b4b
-}
-input[type="range"].mc-slider:hover::-webkit-slider-thumb{background-color:#7e88bf;box-shadow:inset 2px 2px 0 #bdc6ff,inset -2px -2px 0 #4e5685}
-input[type="range"].mc-slider::-moz-range-thumb{
-  width:18px;height:42px;border-radius:0;background-color:#727272;border:2px solid #000;
-  box-shadow:inset 2px 2px 0 #a8a8a8,inset -2px -2px 0 #4b4b4b
-}
-.mc-done-btn{width:60%;margin:8px auto 0 auto}
-.key-row{display:flex;justify-content:space-between;align-items:center;background:#00000088;border:2px solid #333;padding:6px 12px;margin:6px 0;font-size:21px}
-.key-bind-btn{width:140px;height:36px;font-size:20px}
-
-@media(max-width:560px){
-  .mc-grid{grid-template-columns:1fr}
-  .mc-full-row{grid-column:span 1}
-  .mc-done-btn{width:100%}
-}
-@media(min-width:800px){#bottomLeft{width:155px;height:155px}#stick{left:48px;top:48px}#actions{right:28px;bottom:28px}.action{width:70px;height:70px}.action.primary{width:84px;height:84px}}
+#bottomLeft{position:absolute;left:13px;bottom:calc(18px + env(safe-area-inset-bottom));width:136px;height:136px;pointer-events:auto;touch-action:none}
+#stickBase{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffffff16,#07140f99);border:1px solid #ffffff55}
+#stick{position:absolute;width:56px;height:56px;left:40px;top:40px;border-radius:50%;background:linear-gradient(145deg,#d8f0db,#6c9c84);border:2px solid #fff9;box-shadow:0 5px 18px #0009;pointer-events:none}
+#actions{position:absolute;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,58px);gap:8px;align-items:end;pointer-events:auto}
+.action{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff70;background:radial-gradient(circle at 35% 25%,#557e69,#102c22 72%);color:white;font-size:10px;font-weight:900;touch-action:none}
+.action.primary{width:72px;height:72px;grid-row:span 2;background:radial-gradient(circle at 35% 25%,#d9a84d,#513b1d 75%);border-color:#ffe19a}
+.action.build{background:radial-gradient(circle at 35% 25%,#2d7d8a,#0e2c33 72%);border-color:#8ef5ff}
+#hint{position:absolute;bottom:calc(164px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:9px;color:#fff;background:#07140fb8;padding:6px 10px;border-radius:20px;white-space:nowrap}
+#toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);padding:9px 14px;border-radius:18px;background:#07140ff2;border:1px solid #ffffff55;font-size:12px;opacity:0;transition:.2s;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal,#startScreen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:#020906df;pointer-events:auto;z-index:10;overflow:auto}
+#startScreen{display:flex;background:radial-gradient(ellipse at center,#1b4933ed,#050e0cf7);z-index:20}
+.card{width:min(450px,100%);padding:23px;text-align:center}
+h1{font-size:clamp(26px,7vw,40px);line-height:1.05;color:#f4e6b8;margin:9px 0}
+p{font-size:13px;line-height:1.5;color:#d7e5d9}
+.mainBtn,.menuBtn{border:1px solid #ffe6a5;border-radius:10px;padding:12px 20px;background:linear-gradient(135deg,#d7a84f,#785326);color:#1a160c;font-weight:900}
+.modal .card{text-align:left;max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 12px;color:var(--gold)}
+.gridItems{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.item{border:1px solid #ffffff30;background:#ffffff0d;border-radius:9px;padding:9px;text-align:center;font-size:11px}
+.item strong{display:block;font-size:21px}.craftBtn{margin-top:6px;width:100%;padding:6px;border-radius:7px;border:1px solid #ffe19a;background:#3a5f4c;color:white;font-size:10px}
+.optionRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:12px}
+.optionRow button{padding:8px 10px;border:1px solid #ffffff55;border-radius:8px;background:#345c49;color:white}
+@media(max-width:390px){#actions{grid-template-columns:repeat(3,52px);gap:6px}.action{width:52px;height:52px}.action.primary{width:66px;height:66px}#bottomLeft{width:122px;height:122px}#stick{left:33px;top:33px}#hint{font-size:8px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="hud">
-  <div id="topLeft" class="panel">
-    <div class="name">GUARDIÃO <span class="level" id="level">NV. 1</span></div>
-    <div class="bar"><div class="fill" id="hp" style="width:100%"></div></div>
-    <div class="bar"><div class="fill" id="stamina" style="width:100%"></div></div>
-    <div class="bar"><div class="fill" id="xp" style="width:0%"></div></div>
-    <div id="stats"><span id="hpText">100/100 VIDA</span><span id="xpText">0/100 XP</span></div>
-  </div>
-  <div id="timeBadge" class="panel">☀️ DIA</div>
-  <div id="topRight">
-    <button class="iconBtn" id="camBtn" aria-label="Câmera">🎥</button>
-    <button class="iconBtn" id="bagBtn" aria-label="Mochila">🎒</button>
-    <button class="iconBtn" id="pauseBtn" aria-label="Opções">⚙️</button>
-  </div>
-  <div id="objective" class="panel"><b>MISSÃO ATUAL</b><span id="questText">Colete 5 cristais e corte 3 árvores para construir.</span></div>
-  <div id="minimap"><canvas id="mapCanvas" width="184" height="184"></canvas></div>
-  <div id="bottomLeft"><div id="stickBase"></div><div id="stick"></div></div>
-  <div id="actions">
-    <button class="action primary" id="attackBtn">ATACAR<br>⚔️</button>
-    <button class="action" id="skillBtn">PULSO<br>✧</button>
-    <button class="action build" id="buildBtn">BLOCO<br>🧱</button>
-    <button class="action" id="dashBtn">ESQUIVA<br>⚡</button>
-    <button class="action" id="jumpBtn">PULAR<br>↑</button>
-  </div>
-  <div id="hint">Atacar coleta madeira/pedra • Bloco constrói no mundo • Arraste tela para girar câmera</div>
-  <div id="toast"></div>
+ <div id="topLeft" class="panel"><div class="name">GUARDIÃO <span class="level" id="level">NV. 1</span></div><div class="bar"><div id="hp" class="fill"></div></div><div class="bar"><div id="stamina" class="fill"></div></div><div class="bar"><div id="xp" class="fill"></div></div><div id="stats"><span id="hpText">100/100 VIDA</span><span id="xpText">0/100 XP</span></div></div>
+ <div id="timeBadge" class="panel">☀️ DIA</div>
+ <div id="topRight"><button class="iconBtn" id="camBtn">🎥</button><button class="iconBtn" id="bagBtn">🎒</button><button class="iconBtn" id="pauseBtn">⚙️</button></div>
+ <div id="objective" class="panel"><b>MISSÃO ATUAL</b><span id="questText">Explore, colete recursos e derrote o Titã!</span></div>
+ <div id="minimap"><canvas id="mapCanvas" width="184" height="184"></canvas></div>
+ <div id="bottomLeft"><div id="stickBase"></div><div id="stick"></div></div>
+ <div id="actions"><button class="action primary" id="attackBtn">ATACAR<br>⚔️</button><button class="action" id="skillBtn">PULSO<br>✧</button><button class="action build" id="buildBtn">BLOCO<br>🧱</button><button class="action" id="dashBtn">ESQUIVA<br>⚡</button><button class="action" id="jumpBtn">PULAR<br>↑</button></div>
+ <div id="hint">Joystick move • Arraste o cenário para girar • Ataque coleta recursos</div><div id="toast"></div>
 </div>
-
-<div id="startScreen">
-  <div id="startCard" class="panel">
-    <div style="font-size:38px">🌲 ⚔️ 🧱 ✨</div>
-    <h1>MUNDO DOS<br>GUARDIÕES 3D</h1>
-    <p>Explore biomas vivos com ciclo de dia e noite, colete madeira, pedra e cristais, construa blocos no terreno, domestique um lobo guardião e derrote o Titã Ancestral!</p>
-    <button id="playBtn">INICIAR AVENTURA</button>
-  </div>
-</div>
-
-<!-- MENU DE OPÇÕES ESTILO MINECRAFT INTEGRADO AO JOGO -->
-<div id="settings" class="modal">
-  <div class="mc-container" id="mcMainOptions">
-    <h1 class="mc-title">Opções</h1>
-    <div class="mc-grid">
-      <div class="mc-slider-wrapper">
-        <span class="mc-slider-label" id="fov-label">FOV: Normal</span>
-        <input type="range" min="45" max="110" value="62" class="mc-slider" id="fov-slider">
-      </div>
-      <button class="mc-btn" id="btn-difficulty">Dificuldade: Normal</button>
-      <div class="mc-slider-wrapper">
-        <span class="mc-slider-label" id="vol-label">Volume Geral: 100%</span>
-        <input type="range" min="0" max="100" value="100" class="mc-slider" id="vol-slider">
-      </div>
-      <button class="mc-btn" id="btn-graphics">Gráficos: Detalhados</button>
-      <button class="mc-btn" id="btn-skin">Cor da Armadura: Verde</button>
-      <button class="mc-btn" id="btn-sens">Sensibilidade: 100%</button>
-      <button class="mc-btn" id="btn-controls">Controles...</button>
-      <button class="mc-btn" id="btn-tips">Dicas na Tela: SIM</button>
-      <button class="mc-btn" id="btn-time">Ciclo Solar: Ativo</button>
-      <button class="mc-btn" id="btn-respawn">Voltar ao Acampamento</button>
-    </div>
-    <button class="mc-btn mc-done-btn" id="resumeBtn">Concluído</button>
-  </div>
-
-  <!-- SUBMENU DE CONTROLES (REMAPPABLE KEYS + TOUCH) -->
-  <div class="mc-container" id="mcControlsMenu" style="display:none">
-    <h1 class="mc-title">Controles</h1>
-    <div class="mc-grid">
-      <button class="mc-btn" id="btn-touch-mode">Controles Toque: Visível</button>
-      <button class="mc-btn" id="btn-invert-y">Inverter Câmera Y: NÃO</button>
-    </div>
-    <div id="keybindsList"></div>
-    <div class="mc-grid" style="margin-top:14px">
-      <button class="mc-btn" id="btn-reset-keys">Redefinir Teclas</button>
-      <button class="mc-btn" id="btn-back-options">Voltar</button>
-    </div>
-  </div>
-</div>
-
-<!-- MOCHILA & CRAFTING -->
-<div id="inventory" class="modal">
- <div class="panel">
-  <h2>Mochila & Criação (Crafting)</h2>
-  <div class="gridItems">
-   <div class="item"><strong>💎</strong>Cristais: <span id="crystalCount">0</span><button class="craftBtn" id="craftSword">Forjar Espada (3💎)</button></div>
-   <div class="item"><strong>🪵</strong>Madeira: <span id="woodCount">4</span><button class="craftBtn" id="craftBlock">+4 Blocos (2🪵)</button></div>
-   <div class="item"><strong>🪨</strong>Pedra: <span id="stoneCount">0</span><button class="craftBtn" id="craftTower">Torre Luz (3🪨 2💎)</button></div>
-   <div class="item"><strong>🌿</strong>Ervas: <span id="herbCount">0</span><button class="craftBtn" id="craftPotion">Criar Poção (2🌿)</button></div>
-   <div class="item"><strong>🧪</strong>Poções: <span id="potionCount">2</span><button class="craftBtn" id="usePotion">Beber (+45 HP)</button></div>
-   <div class="item"><strong>🧱</strong>Blocos: <span id="blockCount">4</span><div style="margin-top:6px;color:var(--gold)">Dano: <span id="atkStat">1</span></div></div>
-  </div>
-  <button class="menuBtn" id="closeBag" style="width:100%">FECHAR MOCHILA</button>
- </div>
-</div>
+<div id="startScreen"><div class="card panel"><div style="font-size:38px">🌲 ⚔️ 🧱 ✨</div><h1>MUNDO DOS<br>GUARDIÕES 3D</h1><p>Explore um mundo aberto com florestas, vilarejos, lago, recursos, criaturas, construções e ciclo de dia e noite. Derrote o Titã Ancestral!</p><button id="playBtn" class="mainBtn">INICIAR AVENTURA</button></div></div>
+<div id="inventory" class="modal"><div class="card panel"><h2>Mochila & Criação</h2><div class="gridItems">
+ <div class="item"><strong>💎</strong>Cristais: <span id="crystalCount">0</span><button class="craftBtn" id="craftSword">Forjar espada (3💎)</button></div>
+ <div class="item"><strong>🪵</strong>Madeira: <span id="woodCount">4</span><button class="craftBtn" id="craftBlock">+4 blocos (2🪵)</button></div>
+ <div class="item"><strong>🪨</strong>Pedra: <span id="stoneCount">0</span><button class="craftBtn" id="craftTower">Torre (3🪨 2💎)</button></div>
+ <div class="item"><strong>🌿</strong>Ervas: <span id="herbCount">0</span><button class="craftBtn" id="craftPotion">Poção (2🌿)</button></div>
+ <div class="item"><strong>🧪</strong>Poções: <span id="potionCount">2</span><button class="craftBtn" id="usePotion">Beber (+45 HP)</button></div>
+ <div class="item"><strong>🧱</strong>Blocos: <span id="blockCount">4</span><div>Dano: <span id="atkStat">1</span></div></div>
+ </div><button class="menuBtn" id="closeBag" style="width:100%">FECHAR MOCHILA</button></div></div>
+<div id="settings" class="modal"><div class="card panel"><h2>Opções do Guardião</h2>
+ <div class="optionRow">Campo de visão <input id="fov" type="range" min="50" max="100" value="62"></div>
+ <div class="optionRow">Volume <input id="volume" type="range" min="0" max="100" value="75"></div>
+ <div class="optionRow">Gráficos <button id="graphics">Detalhados</button></div>
+ <div class="optionRow">Dificuldade <button id="difficulty">Normal</button></div>
+ <div class="optionRow">Armadura <button id="skin">Verde</button></div>
+ <div class="optionRow">Dicas <button id="tips">Ligadas</button></div>
+ <div class="optionRow">Ciclo dia/noite <button id="cycle">Ativo</button></div>
+ <button class="menuBtn" id="resumeBtn" style="width:100%">CONTINUAR</button>
+ </div></div>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -207,97 +88,350 @@ input[type="range"].mc-slider::-moz-range-thumb{
 <script type="module">
 import * as THREE from 'three';
 
-// --- SINTETIZADOR DE ÁUDIO COM CONTROLE REAL DE VOLUME ---
-let masterVolume = 1.0;
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let actx = null;
-function playSfx(type){
-  if(masterVolume <= 0.01) return;
-  if(!actx) actx = new AudioCtx();
-  if(actx.state === 'suspended') actx.resume();
-  const now = actx.currentTime;
-  const osc = actx.createOscillator();
-  const gain = actx.createGain();
-  osc.connect(gain); gain.connect(actx.destination);
-  const v = masterVolume;
-  if(type==='swing'){osc.type='triangle';osc.frequency.setValueAtTime(280,now);osc.frequency.exponentialRampToValueAtTime(75,now+.14);gain.gain.setValueAtTime(.18*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.15);osc.start(now);osc.stop(now+.15);}
-  else if(type==='hit'){osc.type='sawtooth';osc.frequency.setValueAtTime(140,now);osc.frequency.exponentialRampToValueAtTime(45,now+.18);gain.gain.setValueAtTime(.25*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.18);osc.start(now);osc.stop(now+.18);}
-  else if(type==='pickup'){osc.type='sine';osc.frequency.setValueAtTime(520,now);osc.frequency.setValueAtTime(780,now+.08);gain.gain.setValueAtTime(.16*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.22);osc.start(now);osc.stop(now+.22);}
-  else if(type==='build'){osc.type='square';osc.frequency.setValueAtTime(190,now);osc.frequency.setValueAtTime(260,now+.07);gain.gain.setValueAtTime(.14*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.16);osc.start(now);osc.stop(now+.16);}
-  else if(type==='skill'){osc.type='sine';osc.frequency.setValueAtTime(300,now);osc.frequency.exponentialRampToValueAtTime(920,now+.35);gain.gain.setValueAtTime(.22*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.36);osc.start(now);osc.stop(now+.36);}
-  else if(type==='click'){osc.type='square';osc.frequency.setValueAtTime(420,now);gain.gain.setValueAtTime(.12*v,now);gain.gain.exponentialRampToValueAtTime(.001,now+.06);osc.start(now);osc.stop(now+.06);}
+const $=id=>document.getElementById(id);
+const root=$('game');
+const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'high-performance'});
+}catch(err){
+ $('startScreen').innerHTML='<div class="card panel"><h1>Não foi possível iniciar o 3D</h1><p>Este navegador não conseguiu criar o WebGL. Atualize o Chrome e tente novamente.</p></div>';
+ throw err;
 }
-
-// --- CONFIGURAÇÃO DE CENA E RENDERIZADOR ---
-const root=document.getElementById('game');
-const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const renderer=new THREE.WebGLRenderer({antialias:!isMobile,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?1.35:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.35:1.8));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x88b8c8);
-scene.fog=new THREE.FogExp2(0x88b8c8,0.0058);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
-
-// --- ILUMINAÇÃO DINÂMICA (DIA / NOITE) ---
-const hemi=new THREE.HemisphereLight(0xd8f0ff,0x354a2c,1.45);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffe7bd,2.2);
-sun.position.set(-40,65,30);sun.castShadow=true;
-sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
-sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;
+scene.background=new THREE.Color(0x8db9c8);
+scene.fog=new THREE.FogExp2(0x8db9c8,.0045);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
+const hemi=new THREE.HemisphereLight(0xd9efff,0x34472c,1.25);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe6bf,2.1);
+sun.position.set(-40,70,30);sun.castShadow=true;
+sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
+sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;
 sun.shadow.bias=-.0003;scene.add(sun);
+const mat=(color,roughness=.85,metalness=.03)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 
-const mat=(color,roughness=.85,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-
-// --- TERRENO PROCEDURAL COM BIOMAS ---
-function getTerrainHeight(x,z){
-  const distFromCenter = Math.hypot(x,z);
-  const flatten = Math.min(1, Math.max(0, (distFromCenter - 10) / 18));
-  const raw = Math.sin(x*.032)*.85 + Math.cos(z*.028)*.9 + Math.sin((x+z)*.018)*.55;
-  return raw * flatten;
+function terrainHeight(x,z){
+ const d=Math.hypot(x,z),fade=THREE.MathUtils.clamp((d-12)/24,0,1);
+ return fade*(Math.sin(x*.031)*.85+Math.cos(z*.027)*.8+Math.sin((x+z)*.018)*.5);
 }
-
-const terrainGeo=new THREE.PlaneGeometry(520,520,130,130);terrainGeo.rotateX(-Math.PI/2);
-const pos=terrainGeo.attributes.position;
-const colors=[];
-const cGrass=new THREE.Color(0x4e7a3e), cHill=new THREE.Color(0x6b8c4e), cSand=new THREE.Color(0xc2b280), cSnow=new THREE.Color(0xdce6e8);
-for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i), z=pos.getZ(i);
-  const y=getTerrainHeight(x,z);
-  pos.setY(i,y);
-  const col = y > 1.45 ? cSnow : (y > 0.6 ? cHill : (Math.hypot(x-45,z+65)<48 ? cSand : cGrass));
-  colors.push(col.r,col.g,col.b);
+// Textura procedural de grama com ruído e pequenas manchas.
+function makeGroundTexture(){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#527b42';g.fillRect(0,0,256,256);
+ for(let i=0;i<6500;i++){
+  const x=Math.random()*256,y=Math.random()*256;
+  const hue=82+Math.random()*24,light=25+Math.random()*22;
+  g.fillStyle=`hsl(${hue},${28+Math.random()*25}%,${light}%)`;
+  g.globalAlpha=.15+Math.random()*.35;g.fillRect(x,y,1+Math.random()*3,1+Math.random()*3);
+ }
+ g.globalAlpha=1;
+ for(let i=0;i<90;i++){g.fillStyle='rgba(190,170,105,.12)';g.beginPath();g.ellipse(Math.random()*256,Math.random()*256,2+Math.random()*8,1+Math.random()*4,Math.random()*3,0,Math.PI*2);g.fill();}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(24,24);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
-terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-terrainGeo.computeVertexNormals();
-const terrain=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));
-terrain.receiveShadow=true;scene.add(terrain);
+const groundGeo=new THREE.PlaneGeometry(520,520,160,160);groundGeo.rotateX(-Math.PI/2);
+const pAttr=groundGeo.attributes.position,cols=[];
+const grass=new THREE.Color(0xffffff),hill=new THREE.Color(0x899b62),sand=new THREE.Color(0xc4b17c),snow=new THREE.Color(0xe2e8e7);
+for(let i=0;i<pAttr.count;i++){
+ const x=pAttr.getX(i),z=pAttr.getZ(i),y=terrainHeight(x,z);pAttr.setY(i,y);
+ const col=y>1.35?snow:(y>.55?hill:(Math.hypot(x-48,z+65)<49?sand:grass));
+ cols.push(col.r,col.g,col.b);
+}
+groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));groundGeo.computeVertexNormals();
+const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({map:makeGroundTexture(),vertexColors:true,roughness:1}));
+ground.receiveShadow=true;scene.add(ground);
 
-// --- PERSONAGEM GUARDIÃO ---
+// Lago e margem.
+const lake=new THREE.Mesh(new THREE.PlaneGeometry(84,65),new THREE.MeshStandardMaterial({color:0x328f9b,roughness:.16,metalness:.25,transparent:true,opacity:.88}));
+lake.rotation.x=-Math.PI/2;lake.position.set(48,-.18,-65);scene.add(lake);
+const shore=new THREE.Mesh(new THREE.RingGeometry(40,46,64),mat(0xb6a477));shore.rotation.x=-Math.PI/2;shore.position.set(48,terrainHeight(48,-65)+.03,-65);shore.scale.set(1,.78,1);scene.add(shore);
+
+// Estradas segmentadas, acompanhando a altura do terreno.
+const roadMat=mat(0x887d64),roadEdge=mat(0xb5a27b);
+function roadBetween(ax,az,bx,bz,width=5){
+ const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),steps=Math.ceil(len/5);
+ for(let i=0;i<steps;i++){
+  const t=(i+.5)/steps,x=ax+dx*t,z=az+dz*t,angle=Math.atan2(dx,dz);
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,.13,Math.min(5.5,len/steps+1)),roadMat);
+  mesh.position.set(x,terrainHeight(x,z)+.08,z);mesh.rotation.y=angle;mesh.receiveShadow=true;scene.add(mesh);
+ }
+}
+roadBetween(0,8,0,-45,5);roadBetween(0,-45,48,-65,5);roadBetween(0,-45,-58,-25,4.5);roadBetween(0,-45,70,38,4.5);
+
+// Pontos de interesse / vilarejo.
+const poi=[];
+function makeHouse(x,z,scale=1){
+ const y=terrainHeight(x,z),g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);
+ const wall=mat(0xc3a477),roof=mat(0x59443a),trim=mat(0x49382e),door=mat(0x3b2920);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(7,4.2,6),wall);body.position.y=2.1;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(5.5,3.3,4),roof);roofMesh.position.set(0,5.75,0);roofMesh.rotation.y=Math.PI/4;roofMesh.castShadow=true;g.add(roofMesh);
+ const d=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.4,.15),door);d.position.set(0,1.2,3.08);g.add(d);
+ for(const sx of [-2.2,2.2]){const w=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.1,.16),mat(0x77c6d2,.3));w.position.set(sx,2.5,3.08);g.add(w);}
+ scene.add(g);poi.push({x,z,name:'Vila dos Pinheiros'});return g;
+}
+makeHouse(-56,-24,1.1);makeHouse(-45,-31,.85);makeHouse(-66,-38,.9);
+makeHouse(69,35,1.15);makeHouse(81,42,.85);
+function makeCamp(x,z){
+ const y=terrainHeight(x,z),fire=new THREE.Group();fire.position.set(x,y,z);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,.25,8),mat(0x665443));base.position.y=.12;fire.add(base);
+ const flame=new THREE.Mesh(new THREE.ConeGeometry(.45,1.4,7),new THREE.MeshBasicMaterial({color:0xff9b37}));flame.position.y=.9;fire.add(flame);
+ const light=new THREE.PointLight(0xff8a32,1.8,13);light.position.y=1.4;fire.add(light);scene.add(fire);poi.push({x,z,name:'Acampamento'});return fire;
+}
+makeCamp(0,8);
+
+// Player.
 const player=new THREE.Group();scene.add(player);
-const skin=mat(0xd7b48a),armor=mat(0x2a5c4c,.5,.2),gold=mat(0xebc060,.3,.55),dark=mat(0x222d29),eye=mat(0x101c19,.2);
-function sphere(parent,r,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
-function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+const skin=mat(0xd7b48a),armor=mat(0x2a5c4c,.5,.2),gold=mat(0xebc060,.3,.5),dark=mat(0x222d29);
+function box(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;}
+function sphere(parent,r,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o;}
+box(player,.82,1.05,.48,armor,0,1.35,0);
+sphere(player,.42,skin,0,2.12,0,1,.95,.9);sphere(player,.48,gold,0,2.42,0,.95,.28,.95);
+const eyeMat=mat(0x101c19,.2);sphere(player,.07,eyeMat,-.16,2.16,.37);sphere(player,.07,eyeMat,.16,2.16,.37);
+const armL=box(player,.22,.85,.24,armor,-.55,1.35,0),armR=box(player,.22,.85,.24,armor,.55,1.35,0);
+const legL=box(player,.28,.75,.3,dark,-.23,.48,0),legR=box(player,.28,.75,.3,dark,.23,.48,0);
+const cape=new THREE.Mesh(new THREE.ConeGeometry(.58,1.25,8),mat(0x882d27));cape.position.set(0,1.35,-.43);cape.rotation.x=-.15;player.add(cape);
+const sword=new THREE.Group();player.add(sword);const blade=box(sword,.12,1.05,.12,gold,.72,1.3,.05);box(sword,.38,.1,.16,dark,.72,.85,.05);
+player.position.set(0,terrainHeight(0,8),8);
+const torch=new THREE.PointLight(0xffaa44,0,18);torch.position.set(0,2.2,.5);player.add(torch);
 
-const torso=box(player,.82,1.05,.48,armor,0,1.35,0);
-sphere(player,.42,skin,0,2.12,0,1,.95,.9);
-sphere(player,.48,gold,0,2.42,0,.95,.28,.95);
-sphere(player,.075,eye,-.16,2.16,.37);sphere(player,.075,eye,.16,2.16,.37);
-const armL=box(player,.22,.85,.24,armor,-.55,1.35,0);
-const armR=box(player,.22,.85,.24,armor,.55,1.35,0);
-const legL=box(player,.28,.75,.3,dark,-.23,.48,0);
-const legR=box(player,.28,.75,.3,dark,.23,.48,0);
-const cape=new THREE.Mesh(new THREE.ConeGeometry(.58,1.25,8),mat(0x882d27));cape.position.set(0,1.35,-.43);cape.rotation.x=-.15;cape.castShadow=true;player.add(cape);
+// Wolf companion.
+const wolf=new THREE.Group();scene.add(wolf);const fur=mat(0xdce4e8,.7),wolfDark=mat(0x47555e);
+box(wolf,.48,.48,.95,fur,0,.55,0);box(wolf,.38,.38,.42,fur,0,.82,.52);box(wolf,.22,.18,.28,wolfDark,0,.76,.78);
+box(wolf,.1,.22,.08,wolfDark,-.13,1.08,.45);box(wolf,.1,.22,.08,wolfDark,.13,1.08,.45);
+box(wolf,.12,.12,.45,fur,0,.68,-.6);
+for(const sx of [-.16,.16])for(const sz of [-.32,.32])box(wolf,.12,.38,.12,wolfDark,sx,.2,sz);
+wolf.position.set(2,terrainHeight(2,8),8);
 
-const sword=new THREE.Group();player.add(sword);
-const blade=box(sword,.12,1.05,.12,gold,.72,1.3,.05);
-box(sword,.38,.1,.16,dark,.72,.85,.05);sword.rotation.z=-.2;
+// Forest and stone nodes.
+const resources=[],treeTrunk=mat(0x59402b),leafMats=[mat(0x28583a),mat(0x376d42),mat(0x477c49),mat(0x244b36)],rockMat=mat(0x7a8078);
+function makeTree(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);g.scale.setScalar(s);
+ const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2,.32,2.5,7),treeTrunk);tr.position.y=1.25;tr.castShadow=true;g.add(tr);
+ for(let j=0;j<3;j++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.4-j*.18,2.3,7),leafMats[(Math.random()*leafMats.length)|0]);c.position.y=2.55+j*.65;c.castShadow=true;g.add(c);}
+ scene.add(g);resources.push({group:g,type:'tree',hp:3,alive:true});
+}
+for(let i=0;i<175;i++){const x=(Math.random()-.5)*205,z=(Math.random()-.5)*220;if(Math.hypot(x,z)>14&&Math.hypot(x-48,z+65)>49)makeTree(x,z,.75+Math.random()*.75);}
+for(let i=0;i<65;i++){
+ const x=(Math.random()-.5)*190,z=(Math.random()-.5)*205;if(Math.hypot(x,z)<12)continue;
+ const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.65+Math.random()*.6,0),rockMat);m.position.set(x,terrainHeight(x,z)+.35,z);m.rotation.set(Math.random(),Math.random(),Math.random());m.scale.y=.75;m.castShadow=true;m.receiveShadow=true;scene.add(m);resources.push({group:m,type:'rock',hp:3,alive:true});
+}
 
-const torchLight=new THREE.PointLight(0xffaa4
+// Resources and pickups.
+const pickups=[],crystalMat=new THREE.MeshStandardMaterial({color:0x5de5ef,emissive:0x168b9a,emissiveIntensity:1.2,metalness:.3,roughness:.2});
+function addPickup(type,x,z){
+ const y=terrainHeight(x,z)+.85,g=new THREE.Group();g.position.set(x,y,z);
+ const item=type==='crystal'?new THREE.Mesh(new THREE.OctahedronGeometry(.48),crystalMat):new THREE.Mesh(new THREE.IcosahedronGeometry(.36),mat(0x9acb65,.5));
+ g.add(item);const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,6,20),mat(type==='crystal'?0x8bf7ff:0xc7e68a,.35,.3));ring.rotation.x=Math.PI/2;g.add(ring);scene.add(g);pickups.push({group:g,baseY:y,type,active:true});
+}
+for(let i=0;i<38;i++){let x=(Math.random()-.5)*175,z=(Math.random()-.5)*190;if(Math.hypot(x,z)<12)x+=15;addPickup(i%3===0?'herb':'crystal',x,z);}
+
+// Enemies and boss.
+const enemies=[],enemyBody=mat(0x7e4938),bossBody=mat(0x3a243b,.6,.3);
+const enemyGlow=new THREE.MeshStandardMaterial({color:0xffa45c,emissive:0x9e2a0c,emissiveIntensity:1});
+const bossGlow=new THREE.MeshStandardMaterial({color:0xff3b5c,emissive:0xb80028,emissiveIntensity:1.4});
+function makeEnemy(x,z,boss=false){
+ const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);g.scale.setScalar(boss?2.3:1);
+ sphere(g,.58,boss?bossBody:enemyBody,0,.75,0,1,.9,1.1);sphere(g,.27,boss?bossBody:enemyBody,0,1.32,.12,1,1,.9);
+ sphere(g,.08,boss?bossGlow:enemyGlow,-.13,1.38,.36);sphere(g,.08,boss?bossGlow:enemyGlow,.13,1.38,.36);
+ if(boss){box(g,.18,.6,.18,gold,-.22,1.65,.05);box(g,.18,.6,.18,gold,.22,1.65,.05);}
+ for(const side of [-1,1]){const l=box(g,.18,.55,.2,dark,side*.27,.27,0);l.rotation.z=side*.15;}
+ scene.add(g);enemies.push({group:g,hp:boss?22:4,max:boss?22:4,alive:true,phase:Math.random()*6,attack:0,isBoss:boss});
+}
+for(let i=0;i<14;i++)makeEnemy((Math.random()-.5)*145,(Math.random()-.5)*165,false);
+makeEnemy(0,-58,true);
+
+// FX, building.
+const fx=[];
+function burst(position,color,count=10){
+ const geo=new THREE.BoxGeometry(.14,.14,.14),material=new THREE.MeshBasicMaterial({color});
+ for(let i=0;i<count;i++){const mesh=new THREE.Mesh(geo,material);mesh.position.copy(position);mesh.position.y+=.8;scene.add(mesh);fx.push({mesh,vel:v((Math.random()-.5)*6,2+Math.random()*4,(Math.random()-.5)*6),life:.65});}
+}
+const built=[],blockGeo=new THREE.BoxGeometry(1.5,1.5,1.5),woodMat=mat(0x9e7346,.75),towerMat=new THREE.MeshStandardMaterial({color:0x68d8e8,emissive:0x1b8ca0,emissiveIntensity:1.2});
+const state={running:false,paused:false,hp:100,maxHp:100,stamina:100,xp:0,level:1,crystals:0,herbs:0,wood:4,stone:0,potions:2,blocks:4,atk:1,kills:0,bossDefeated:false};
+let masterVolume=.75,actx=null;
+function sfx(type){
+ if(masterVolume<=.01)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!actx)actx=new AC();if(actx.state==='suspended')actx.resume();
+  const now=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
+  const data={swing:[280,75,.15,'triangle'],hit:[140,45,.18,'sawtooth'],pickup:[520,780,.22,'sine'],build:[190,260,.16,'square'],skill:[300,920,.36,'sine'],click:[420,420,.06,'square']}[type]||[300,150,.1,'sine'];
+  o.type=data[3];o.frequency.setValueAtTime(data[0],now);if(data[0]!==data[1])o.frequency.exponentialRampToValueAtTime(data[1],now+data[2]);
+  g.gain.setValueAtTime(.16*masterVolume,now);g.gain.exponentialRampToValueAtTime(.001,now+data[2]);o.start(now);o.stop(now+data[2]);
+ }catch(e){}
+}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2100);}
+function hud(){
+ $('hp').style.width=(state.hp/state.maxHp*100)+'%';$('stamina').style.width=state.stamina+'%';$('xp').style.width=(state.xp)+'%';
+ $('hpText').textContent=`${Math.ceil(state.hp)}/${state.maxHp} VIDA`;$('xpText').textContent=`${state.xp}/100 XP`;$('level').textContent='NV. '+state.level;
+ for(const [id,val] of Object.entries({crystalCount:state.crystals,woodCount:state.wood,stoneCount:state.stone,herbCount:state.herbs,potionCount:state.potions,blockCount:state.blocks,atkStat:state.atk}))$(id).textContent=val;
+ $('questText').textContent=state.bossDefeated?'Titã derrotado! Explore e construa seu próprio refúgio.':`Cristais: ${state.crystals} • Madeira: ${state.wood} • Titã ao norte!`;
+}
+function gainXp(n){state.xp+=n;while(state.xp>=100){state.xp-=100;state.level++;state.maxHp+=20;state.hp=state.maxHp;toast('Nível '+state.level+'! Vida máxima aumentada.');}hud();}
+function defeatEnemy(e){
+ if(!e.alive)return;e.alive=false;scene.remove(e.group);state.kills++;
+ if(e.isBoss){state.bossDefeated=true;state.crystals+=10;gainXp(150);toast('TITÃ DERROTADO! +150 XP • +10 cristais');}
+ else{gainXp(32);toast('Criatura derrotada! +32 XP');}
+ hud();
+}
+function placeBlock(tower=false){
+ if(!state.running||state.paused)return;
+ if(!tower&&state.blocks<=0){toast('Sem blocos! Crie mais na mochila.');return;}
+ const dir=v(0,0,1).applyAxisAngle(v(0,1,0),player.rotation.y);
+ const x=Math.round((player.position.x+dir.x*2.5)/1.5)*1.5,z=Math.round((player.position.z+dir.z*2.5)/1.5)*1.5;
+ const baseY=terrainHeight(x,z),mesh=new THREE.Mesh(tower?new THREE.BoxGeometry(1.2,3.4,1.2):blockGeo,tower?towerMat:woodMat);
+ mesh.position.set(x,baseY+(tower?1.7:.75),z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);built.push(mesh);
+ if(tower){const light=new THREE.PointLight(0x6ef3ff,2,22);light.position.set(x,baseY+3,z);scene.add(light);toast('Torre de luz construída!');}
+ else{state.blocks--;toast('Bloco colocado!');}hud();burst(mesh.position,tower?0x6ef3ff:0xc4945a,8);sfx('build');
+}
+let attackCD=0,skillCD=0,dashTime=0,jumpTime=0,playerSpeed=7.6;
+function attack(){
+ if(!state.running||state.paused||attackCD>0)return;attackCD=.42;sword.rotation.x=-.95;setTimeout(()=>sword.rotation.x=0,170);sfx('swing');
+ for(const e of enemies){if(!e.alive)continue;const range=e.isBoss?4.8:3.6;if(e.group.position.distanceTo(player.position)<range){e.hp-=state.atk;sfx('hit');burst(e.group.position,0xff9a52,8);const push=e.group.position.clone().sub(player.position).setY(0).normalize().multiplyScalar(e.isBoss?.35:1.1);e.group.position.add(push);if(e.hp<=0)defeatEnemy(e);}}
+ for(const r of resources){if(!r.alive||r.group.position.distanceTo(player.position)>3.4)continue;r.hp--;sfx('hit');burst(r.group.position,r.type==='tree'?0x6b8e4e:0x9aa098,6);if(r.hp<=0){r.alive=false;scene.remove(r.group);if(r.type==='tree'){state.wood+=3;toast('+3 madeiras');}else{state.stone+=3;toast('+3 pedras');}hud();}}
+}
+function skill(){
+ if(!state.running||state.paused||skillCD>0)return;skillCD=4.5;sfx('skill');
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.7,1.2,48),new THREE.MeshBasicMaterial({color:0x6ef3ff,transparent:true,opacity:.9,side:THREE.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;ring.position.copy(player.position);ring.position.y+=.2;scene.add(ring);
+ let sc=1;const expand=()=>{sc+=.18;ring.scale.setScalar(sc);ring.material.opacity=Math.max(0,1-(sc-1)/3.5);if(sc<4.5)requestAnimationFrame(expand);else{scene.remove(ring);ring.geometry.dispose();ring.material.dispose();}};expand();
+ for(const e of enemies)if(e.alive&&e.group.position.distanceTo(player.position)<7){e.hp-=state.atk+1;burst(e.group.position,0x6ef3ff,10);if(e.hp<=0)defeatEnemy(e);}
+ toast('Pulso dos Guardiões!');
+}
+function dash(){if(!state.running||state.paused||dashTime>0||state.stamina<30)return;state.stamina-=30;dashTime=.24;burst(player.position,0xa8ffce,7);hud();}
+function jump(){if(state.running&&!state.paused&&jumpTime<=0)jumpTime=.68;}
+
+// Touch controls.
+const joyArea=$('bottomLeft'),stick=$('stick'),base=$('stickBase');let joy={x:0,y:0},joyPointer=null;
+function joyUpdate(e){const r=base.getBoundingClientRect(),dx0=e.clientX-(r.left+r.width/2),dy0=e.clientY-(r.top+r.height/2),max=r.width*.36,len=Math.hypot(dx0,dy0),k=len>max?max/len:1,dx=dx0*k,dy=dy0*k;joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`;}
+joyArea.addEventListener('pointerdown',e=>{e.preventDefault();if(joyPointer===null){joyPointer=e.pointerId;joyArea.setPointerCapture(e.pointerId);joyUpdate(e);}});
+joyArea.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();joyUpdate(e);}});
+function joyEnd(e){if(e.pointerId===joyPointer){joyPointer=null;joy.x=joy.y=0;stick.style.transform='translate(0,0)';}}
+joyArea.addEventListener('pointerup',joyEnd);joyArea.addEventListener('pointercancel',joyEnd);
+for(const [id,fn] of [['attackBtn',attack],['skillBtn',skill],['buildBtn',()=>placeBlock(false)],['dashBtn',dash],['jumpBtn',jump]]){
+ $(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn();});
+}
+
+// Camera drag is restricted to empty canvas area; HUD buttons retain their own touch.
+let camPointer=null,lastX=0,lastY=0,camYaw=0,camPitch=.42,camZoom=11.5,sensitivity=1,invertY=false;
+renderer.domElement.addEventListener('pointerdown',e=>{if(camPointer===null){camPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;}});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==camPointer)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;camYaw-=dx*.007*sensitivity;camPitch=THREE.MathUtils.clamp(camPitch+dy*.005*sensitivity*(invertY?-1:1),.14,1.18);lastX=e.clientX;lastY=e.clientY;});
+function camEnd(e){if(e.pointerId===camPointer)camPointer=null;}
+renderer.domElement.addEventListener('pointerup',camEnd);renderer.domElement.addEventListener('pointercancel',camEnd);
+
+const keys={};const binds={forward:'KeyW',backward:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',attack:'KeyJ',skill:'KeyK',build:'KeyB',dash:'ShiftLeft'};
+window.addEventListener('keydown',e=>{
+ keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ if(!state.running||state.paused)return;
+ if(e.code===binds.jump)jump();if(e.code===binds.attack)attack();if(e.code===binds.skill)skill();if(e.code===binds.build)placeBlock();if(e.code===binds.dash)dash();
+ if(e.code==='Escape')openSettings();
+});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.x=joy.y=0;joyPointer=camPointer=null;stick.style.transform='translate(0,0)';});
+
+// Pickup collection.
+function collect(){
+ for(const p of pickups){if(!p.active||p.group.position.distanceTo(player.position)>1.9)continue;p.active=false;scene.remove(p.group);burst(p.group.position,p.type==='crystal'?0x5de5ef:0x9acb65,8);sfx('pickup');
+  if(p.type==='crystal'){state.crystals++;gainXp(10);toast('Cristal +1 • +10 XP');}else{state.herbs++;toast('Erva medicinal +1');}hud();
+ }
+}
+
+// Inventory and crafting.
+$('bagBtn').onclick=()=>{if(state.running){state.paused=true;$('inventory').style.display='flex';}};
+$('closeBag').onclick=()=>{$('inventory').style.display='none';state.paused=false;};
+$('craftSword').onclick=()=>{if(state.crystals<3){toast('Precisa de 3 cristais!');return;}state.crystals-=3;state.atk++;blade.material=new THREE.MeshStandardMaterial({color:0x6ef3ff,emissive:0x1b9aaa,emissiveIntensity:1});hud();sfx('pickup');toast('Espada cristalina! Dano '+state.atk);};
+$('craftBlock').onclick=()=>{if(state.wood<2){toast('Precisa de 2 madeiras!');return;}state.wood-=2;state.blocks+=4;hud();sfx('build');toast('+4 blocos');};
+$('craftTower').onclick=()=>{if(state.stone<3||state.crystals<2){toast('Precisa de 3 pedras e 2 cristais!');return;}state.stone-=3;state.crystals-=2;$('inventory').style.display='none';state.paused=false;placeBlock(true);hud();};
+$('craftPotion').onclick=()=>{if(state.herbs<2){toast('Precisa de 2 ervas!');return;}state.herbs-=2;state.potions++;hud();sfx('pickup');toast('Poção criada!');};
+$('usePotion').onclick=()=>{if(!state.potions||state.hp>=state.maxHp){toast('Sem poções ou vida cheia!');return;}state.potions--;state.hp=Math.min(state.maxHp,state.hp+45);hud();sfx('pickup');toast('+45 vida');};
+
+// Settings.
+let pausedBeforeSettings=false,cycleOn=true,difficulty=1,graphics=1,skinIndex=0,tipsOn=true;
+function openSettings(){$('inventory').style.display='none';state.paused=true;$('settings').style.display='flex';}
+$('pauseBtn').onclick=()=>{sfx('click');openSettings();};
+$('resumeBtn').onclick=()=>{$('settings').style.display='none';state.paused=false;sfx('click');};
+$('playBtn').onclick=()=>{$('startScreen').style.display='none';state.running=true;sfx('pickup');toast('A aventura começou!');};
+$('camBtn').onclick=()=>{camZoom=camZoom>10?6.5:12.5;toast(camZoom<10?'Câmera próxima':'Câmera panorâmica');};
+$('fov').addEventListener('input',e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();});
+$('volume').addEventListener('input',e=>masterVolume=Number(e.target.value)/100);
+$('graphics').onclick=()=>{graphics=(graphics+1)%3;const names=['Rápidos','Detalhados','Fabulosos'];$('graphics').textContent=names[graphics];renderer.setPixelRatio(Math.min(devicePixelRatio||1,graphics===0?1:graphics===1?1.35:1.8));renderer.shadowMap.enabled=graphics>0;sun.castShadow=graphics>0;};
+$('difficulty').onclick=()=>{difficulty=(difficulty+1)%4;const names=['Pacífico','Fácil','Normal','Difícil'];$('difficulty').textContent=names[difficulty];toast('Dificuldade: '+names[difficulty]);};
+const skins=[['Verde',0x2a5c4c],['Diamante',0x2d9aa8],['Ouro',0xb88928],['Sombria',0x363138]];
+$('skin').onclick=()=>{skinIndex=(skinIndex+1)%skins.length;armor.color.setHex(skins[skinIndex][1]);$('skin').textContent=skins[skinIndex][0];};
+$('tips').onclick=()=>{tipsOn=!tipsOn;$('hint').style.display=tipsOn?'block':'none';$('tips').textContent=tipsOn?'Ligadas':'Desligadas';};
+$('cycle').onclick=()=>{cycleOn=!cycleOn;$('cycle').textContent=cycleOn?'Ativo':'Pausado';};
+$('settings').addEventListener('pointerdown',e=>{if(e.target===$('settings'))e.preventDefault();});
+
+// Minimap.
+const map=$('mapCanvas'),ctx=map.getContext('2d');
+function drawMap(){
+ ctx.clearRect(0,0,184,184);ctx.fillStyle='#234a32';ctx.fillRect(0,0,184,184);
+ // lake marker
+ ctx.fillStyle='#328f9b';ctx.beginPath();ctx.ellipse(132,145,24,18,0,0,Math.PI*2);ctx.fill();
+ for(const p of pickups){if(!p.active)continue;const x=92+(p.group.position.x-player.position.x)*.72,y=92+(p.group.position.z-player.position.z)*.72;if(x>0&&x<184&&y>0&&y<184){ctx.fillStyle=p.type==='crystal'?'#5eeaff':'#a4d66e';ctx.fillRect(x-2,y-2,4,4);}}
+ for(const e of enemies){if(!e.alive||difficulty===0)continue;const x=92+(e.group.position.x-player.position.x)*.72,y=92+(e.group.position.z-player.position.z)*.72;if(x>0&&x<184&&y>0&&y<184){ctx.fillStyle=e.isBoss?'#ff2a55':'#ff9865';ctx.beginPath();ctx.arc(x,y,e.isBoss?6:3,0,Math.PI*2);ctx.fill();}}
+ for(const p of poi){const x=92+(p.x-player.position.x)*.72,y=92+(p.z-player.position.z)*.72;if(x>0&&x<184&&y>0&&y<184){ctx.fillStyle='#ffd66b';ctx.fillRect(x-2,y-2,5,5);}}
+ ctx.fillStyle='#fff1a4';ctx.beginPath();ctx.arc(92,92,5,0,Math.PI*2);ctx.fill();
+}
+
+// Floating ambient particles.
+const particleCount=230,particlePositions=new Float32Array(particleCount*3);
+for(let i=0;i<particleCount;i++){particlePositions[i*3]=(Math.random()-.5)*140;particlePositions[i*3+1]=1+Math.random()*18;particlePositions[i*3+2]=(Math.random()-.5)*140;}
+const particleGeo=new THREE.BufferGeometry();particleGeo.setAttribute('position',new THREE.BufferAttribute(particlePositions,3));
+const ambient=new THREE.Points(particleGeo,new THREE.PointsMaterial({color:0xfff2b2,size:.09,transparent:true,opacity:.55}));scene.add(ambient);
+
+// Main loop.
+const moveDir=v(0,0,0),camTarget=v(0,0,0),up=v(0,1,0);
+let last=performance.now(),worldTime=.22;
+function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(!state.paused){
+  attackCD=Math.max(0,attackCD-dt);skillCD=Math.max(0,skillCD-dt);dashTime=Math.max(0,dashTime-dt);state.stamina=Math.min(100,state.stamina+dt*15);
+  if(cycleOn)worldTime=(worldTime+dt*.014)%1;
+  const angle=worldTime*Math.PI*2,day=Math.max(0,Math.sin(angle));
+  sun.position.set(Math.cos(angle)*65,Math.sin(angle)*70,30);sun.intensity=.2+day*2.1;hemi.intensity=.35+day*1.2;torch.intensity=day<.35?(1-day/.35)*2.4:0;
+  const sky=new THREE.Color(0x0b1624).lerp(new THREE.Color(0x8db9c8),day);scene.background.copy(sky);scene.fog.color.copy(sky);
+  $('timeBadge').textContent=day>.35?'☀️ DIA':'🌙 NOITE';
+  const forward=(keys[binds.forward]||keys.ArrowUp?1:0)-(keys[binds.backward]||keys.ArrowDown?1:0)-joy.y;
+  const side=(keys[binds.right]||keys.ArrowRight?1:0)-(keys[binds.left]||keys.ArrowLeft?1:0)+joy.x;
+  moveDir.set(side,0,-forward);const mag=Math.min(1,moveDir.length());
+  if(moveDir.lengthSq()>.001){
+   moveDir.normalize().applyAxisAngle(up,camYaw);const speed=(dashTime>0?playerSpeed*2.2:playerSpeed);
+   player.position.addScaledVector(moveDir,speed*dt);const target=Math.atan2(moveDir.x,moveDir.z);let diff=((target-player.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;player.rotation.y+=diff*Math.min(1,dt*12);
+   const walk=Math.sin(now*.014);legL.rotation.x=walk*.55;legR.rotation.x=-walk*.55;armL.rotation.x=-walk*.4;armR.rotation.x=walk*.4;
+  }else{legL.rotation.x=legR.rotation.x=armL.rotation.x=armR.rotation.x=0;}
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-245,245);player.position.z=THREE.MathUtils.clamp(player.position.z,-245,245);
+  const gy=terrainHeight(player.position.x,player.position.z);
+  if(jumpTime>0){jumpTime=Math.max(0,jumpTime-dt);player.position.y=gy+Math.sin((.68-jumpTime)/.68*Math.PI)*1.7;}else player.position.y=gy;
+  const wt=player.position.clone().add(v(Math.sin(player.rotation.y)*-2,0,-Math.cos(player.rotation.y)*2));wolf.position.lerp(wt,Math.min(1,dt*4));wolf.position.y=terrainHeight(wolf.position.x,wolf.position.z);wolf.lookAt(player.position.x,wolf.position.y+.5,player.position.z);
+  for(const p of pickups)if(p.active){p.group.rotation.y+=dt*1.2;p.group.position.y=p.baseY+Math.sin(now*.003+p.group.position.x)*.14;}
+  for(const e of enemies){
+   if(!e.alive)continue;e.group.visible=difficulty>0;if(difficulty===0)continue;e.phase+=dt;
+   const dist=e.group.position.distanceTo(player.position),aggro=e.isBoss?24:15,stop=e.isBoss?3:1.9;
+   if(dist<aggro&&dist>stop){const dir=player.position.clone().sub(e.group.position).setY(0).normalize();e.group.position.addScaledVector(dir,dt*(e.isBoss?2.05:2.15));e.group.rotation.y=Math.atan2(dir.x,dir.z);}
+   else if(dist<=stop){e.attack-=dt;if(e.attack<=0){e.attack=1.35;const damage=Math.round((e.isBoss?14:7)*[0,.6,1,1.8][difficulty]);state.hp=Math.max(0,state.hp-damage);hud();sfx('hit');if(state.hp<=0){state.hp=state.maxHp;player.position.set(0,terrainHeight(0,8),8);toast('Você foi resgatado no acampamento!');hud();}}}
+   e.group.position.y=terrainHeight(e.group.position.x,e.group.position.z)+Math.abs(Math.sin(e.phase*3))*.08;
+  }
+  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;f.vel.y-=9.8*dt;f.mesh.position.addScaledVector(f.vel,dt);f.mesh.scale.setScalar(Math.max(.01,f.life));if(f.life<=0){scene.remove(f.mesh);f.mesh.geometry.dispose();fx.splice(i,1);}}
+  collect();
+  camTarget.set(player.position.x+Math.sin(camYaw)*camZoom*Math.cos(camPitch),player.position.y+Math.sin(camPitch)*camZoom+1.2,player.position.z+Math.cos(camYaw)*camZoom*Math.cos(camPitch));
+  camera.position.lerp(camTarget,1-Math.pow(.0008,dt));camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
+  ambient.rotation.y+=dt*.012;drawMap();hud();
+ }
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+hud();
+</script>
+</body>
+</html>
