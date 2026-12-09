@@ -1,3 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07140f">
+<title>Mundo dos Guardiões 3D — Edição Suprema</title>
+<style>
+:root{--gold:#ffd66b;--glass:rgba(7,18,16,.86);--line:#ffffff35}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07140f;color:white;font-family:system-ui,Arial;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;user-select:none}
+.panel{background:linear-gradient(135deg,#051310ed,#102d24d9);border:1px solid var(--line);box-shadow:0 8px 28px #0007;backdrop-filter:blur(8px);border-radius:13px}
+#topLeft{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));width:min(230px,58vw);padding:9px 11px}
+.name{font-size:11px;letter-spacing:1.5px;font-weight:900}.level{float:right;color:var(--gold)}
+.bar{height:8px;background:#ffffff25;border-radius:9px;overflow:hidden;margin-top:6px}.fill{height:100%;width:100%;transition:width .15s}
+#hp{background:linear-gradient(90deg,#c8323d,#ff8277)}#stamina{background:linear-gradient(90deg,#2ebc68,#a4ff9e)}#xp{background:linear-gradient(90deg,#398bff,#8be4ff)}
+#stats{display:flex;justify-content:space-between;font-size:10px;margin-top:5px;color:#dbe9df}
+#topRight{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:7px;pointer-events:auto}
+.iconBtn{width:41px;height:41px;border-radius:12px;border:1px solid var(--line);color:white;background:var(--glass);font-size:18px}
+#objective{position:absolute;left:10px;top:calc(88px + env(safe-area-inset-top));padding:8px 10px;max-width:220px;font-size:10px}
+#objective b{display:block;color:var(--gold);font-size:10px;margin-bottom:3px}
+#timeBadge{position:absolute;right:112px;top:calc(58px + env(safe-area-inset-top));padding:5px 9px;font-size:10px}
+#minimap{position:absolute;right:10px;top:calc(61px + env(safe-area-inset-top));width:92px;height:92px;border-radius:50%;border:2px solid #ffffff80;overflow:hidden;background:#10251b}
+#mapCanvas{width:100%;height:100%}
+#bottomLeft{position:absolute;left:13px;bottom:calc(18px + env(safe-area-inset-bottom));width:136px;height:136px;pointer-events:auto;touch-action:none}
+#stickBase{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffffff16,#07140f99);border:1px solid #ffffff55}
+#stick{position:absolute;width:56px;height:56px;left:40px;top:40px;border-radius:50%;background:linear-gradient(145deg,#d8f0db,#6c9c84);border:2px solid #fff9;box-shadow:0 5px 18px #0009;pointer-events:none}
+#actions{position:absolute;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,58px);gap:8px;align-items:end;pointer-events:auto}
+.action{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff70;background:radial-gradient(circle at 35% 25%,#557e69,#102c22 72%);color:white;font-size:10px;font-weight:900;touch-action:none}
+.action.primary{width:72px;height:72px;grid-row:span 2;background:radial-gradient(circle at 35% 25%,#d9a84d,#513b1d 75%);border-color:#ffe19a}
+.action.build{background:radial-gradient(circle at 35% 25%,#2d7d8a,#0e2c33 72%);border-color:#8ef5ff}
+#hint{position:absolute;bottom:calc(164px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:9px;color:#fff;background:#07140fb8;padding:6px 10px;border-radius:20px;white-space:nowrap}
+#toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);padding:9px 14px;border-radius:18px;background:#07140ff2;border:1px solid #ffffff55;font-size:12px;opacity:0;transition:.2s;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal,#startScreen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:#020906df;pointer-events:auto;z-index:10;overflow:auto}
+#startScreen{display:flex;background:radial-gradient(ellipse at center,#1b4933ed,#050e0cf7);z-index:20}
+.card{width:min(450px,100%);padding:23px;text-align:center}
+h1{font-size:clamp(26px,7vw,40px);line-height:1.05;color:#f4e6b8;margin:9px 0}
+p{font-size:13px;line-height:1.5;color:#d7e5d9}
+.mainBtn,.menuBtn{border:1px solid #ffe6a5;border-radius:10px;padding:12px 20px;background:linear-gradient(135deg,#d7a84f,#785326);color:#1a160c;font-weight:900}
+.modal .card{text-align:left;max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 12px;color:var(--gold)}
+.gridItems{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.item{border:1px solid #ffffff30;background:#ffffff0d;border-radius:9px;padding:9px;text-align:center;font-size:11px}
+.item strong{display:block;font-size:21px}.craftBtn{margin-top:6px;width:100%;padding:6px;border-radius:7px;border:1px solid #ffe19a;background:#3a5f4c;color:white;font-size:10px}
+.optionRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:12px}
+.optionRow button{padding:8px 10px;border:1px solid #ffffff55;border-radius:8px;background:#345c49;color:white}
+@media(max-width:390px){#actions{grid-template-columns:repeat(3,52px);gap:6px}.action{width:52px;height:52px}.action.primary{width:66px;height:66px}#bottomLeft{width:122px;height:122px}#stick{left:33px;top:33px}#hint{font-size:8px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div id="topLeft" class="panel"><div class="name">GUARDIÃO <span class="level" id="level">NV. 1</span></div><div class="bar"><div id="hp" class="fill"></div></div><div class="bar"><div id="stamina" class="fill"></div></div><div class="bar"><div id="xp" class="fill"></div></div><div id="stats"><span id="hpText">100/100 VIDA</span><span id="xpText">0/100 XP</span></div></div>
+ <div id="timeBadge" class="panel">☀️ DIA</div>
+ <div id="topRight"><button class="iconBtn" id="camBtn">🎥</button><button class="iconBtn" id="bagBtn">🎒</button><button class="iconBtn" id="pauseBtn">⚙️</button></div>
+ <div id="objective" class="panel"><b>MISSÃO ATUAL</b><span id="questText">Explore, colete recursos e derrote o Titã!</span></div>
+ <div id="minimap"><canvas id="mapCanvas" width="184" height="184"></canvas></div>
+ <div id="bottomLeft"><div id="stickBase"></div><div id="stick"></div></div>
+ <div id="actions"><button class="action primary" id="attackBtn">ATACAR<br>⚔️</button><button class="action" id="skillBtn">PULSO<br>✧</button><button class="action build" id="buildBtn">BLOCO<br>🧱</button><button class="action" id="dashBtn">ESQUIVA<br>⚡</button><button class="action" id="jumpBtn">PULAR<br>↑</button></div>
+ <div id="hint">Joystick move • Arraste o cenário para girar • Ataque coleta recursos</div><div id="toast"></div>
+</div>
+<div id="startScreen"><div class="card panel"><div style="font-size:38px">🌲 ⚔️ 🧱 ✨</div><h1>MUNDO DOS<br>GUARDIÕES 3D</h1><p>Explore um mundo aberto com florestas, vilarejos, lago, recursos, criaturas, construções e ciclo de dia e noite. Derrote o Titã Ancestral!</p><button id="playBtn" class="mainBtn">INICIAR AVENTURA</button></div></div>
+<div id="inventory" class="modal"><div class="card panel"><h2>Mochila & Criação</h2><div class="gridItems">
+ <div class="item"><strong>💎</strong>Cristais: <span id="crystalCount">0</span><button class="craftBtn" id="craftSword">Forjar espada (3💎)</button></div>
+ <div class="item"><strong>🪵</strong>Madeira: <span id="woodCount">4</span><button class="craftBtn" id="craftBlock">+4 blocos (2🪵)</button></div>
+ <div class="item"><strong>🪨</strong>Pedra: <span id="stoneCount">0</span><button class="craftBtn" id="craftTower">Torre (3🪨 2💎)</button></div>
+ <div class="item"><strong>🌿</strong>Ervas: <span id="herbCount">0</span><button class="craftBtn" id="craftPotion">Poção (2🌿)</button></div>
+ <div class="item"><strong>🧪</strong>Poções: <span id="potionCount">2</span><button class="craftBtn" id="usePotion">Beber (+45 HP)</button></div>
+ <div class="item"><strong>🧱</strong>Blocos: <span id="blockCount">4</span><div>Dano: <span id="atkStat">1</span></div></div>
+ </div><button class="menuBtn" id="closeBag" style="width:100%">FECHAR MOCHILA</button></div></div>
+<div id="settings" class="modal"><div class="card panel"><h2>Opções do Guardião</h2>
+ <div class="optionRow">Campo de visão <input id="fov" type="range" min="50" max="100" value="62"></div>
+ <div class="optionRow">Volume <input id="volume" type="range" min="0" max="100" value="75"></div>
+ <div class="optionRow">Gráficos <button id="graphics">Detalhados</button></div>
+ <div class="optionRow">Dificuldade <button id="difficulty">Normal</button></div>
+ <div class="optionRow">Armadura <button id="skin">Verde</button></div>
+ <div class="optionRow">Dicas <button id="tips">Ligadas</button></div>
+ <div class="optionRow">Ciclo dia/noite <button id="cycle">Ativo</button></div>
+ <button class="menuBtn" id="resumeBtn" style="width:100%">CONTINUAR</button>
+ </div></div>
+
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
@@ -35,6 +119,10 @@ sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;s
 sun.shadow.bias=-.0003;scene.add(sun);
 const mat=(color,roughness=.85,metalness=.03)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
+function addShadow(mesh){mesh.castShadow=true;mesh.receiveShadow=true;return mesh;}
+function part(parent,geometry,material,x=0,y=0,z=0){const m=addShadow(new THREE.Mesh(geometry,material));m.position.set(x,y,z);parent.add(m);return m;}
+function box(parent,w,h,d,material,x=0,y=0,z=0){return part(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z);}
+function sphere(parent,r,material,x=0,y=0,z=0,sx=1,sy=1,sz=1){const m=part(parent,new THREE.SphereGeometry(r,16,14),material,x,y,z);m.scale.set(sx,sy,sz);return m;}
 
 function terrainHeight(x,z){
  const d=Math.hypot(x,z),fade=THREE.MathUtils.clamp((d-12)/24,0,1);
@@ -110,8 +198,6 @@ const whiteArmorMat=mat(0xf8fafc,.3,.12),blueArmorMat=mat(0x1d4ed8,.32,.45),gold
 const cyanGemMat=new THREE.MeshStandardMaterial({color:0x0ea5e9,emissive:0x0284c7,emissiveIntensity:.75,roughness:.15,metalness:.2});
 // Aliases mantidos para os inimigos, opções de armadura e construções do jogo.
 const armor=blueArmorMat,gold=goldMat,dark=darkMat;
-function addShadow(mesh){mesh.castShadow=true;mesh.receiveShadow=true;return mesh;}
-function part(parent,geometry,material,x=0,y=0,z=0){const m=addShadow(new THREE.Mesh(geometry,material));m.position.set(x,y,z);parent.add(m);return m;}
 const bodyGroup=new THREE.Group();bodyGroup.position.y=1.35;player.add(bodyGroup);
 // Tronco, peitoral, gema e cinto.
 part(bodyGroup,new THREE.CylinderGeometry(.42,.28,.85,16),whiteArmorMat,0,.35,0);
@@ -134,7 +220,8 @@ function createArm(side){const shoulderPivot=new THREE.Group();shoulderPivot.pos
 const rightArm=createArm(1),leftArm=createArm(-1),armL=leftArm.shoulderPivot,armR=rightArm.shoulderPivot;
 // Cajado real na mão esquerda.
 const sword=new THREE.Group();sword.position.set(0,-.56,.06);sword.rotation.x=Math.PI*.42;leftArm.elbowPivot.add(sword);
-part(sword,new THREE.CylinderGeometry(.035,.035,2.35,12),darkMat,0,.25,0);for(let r=-2;r<=3;r++)part(sword,new THREE.CylinderGeometry(.046,.046,.06,12),goldMat,0,r*.28,0);
+const blade=part(sword,new THREE.CylinderGeometry(.035,.035,2.35,12),darkMat,0,.25,0);
+for(let r=-2;r<=3;r++)part(sword,new THREE.CylinderGeometry(.046,.046,.06,12),goldMat,0,r*.28,0);
 const staffCrown=new THREE.Group();staffCrown.position.y=1.45;sword.add(staffCrown);const staffGem=part(staffCrown,new THREE.SphereGeometry(.17,18,18),cyanGemMat);const crescent=part(staffCrown,new THREE.TorusGeometry(.32,.055,10,24,Math.PI*1.35),goldMat);crescent.rotation.z=-Math.PI*.175;
 // Saiote azul e orlas douradas.
 const skirtFlaps=[];[.2,.9,1.6,2.3,3.1,3.9,4.7,5.5].forEach((ang,idx)=>{const pivot=new THREE.Group();pivot.position.set(Math.cos(ang)*.28,-.08,Math.sin(ang)*.28);pivot.rotation.y=-ang+Math.PI/2;bodyGroup.add(pivot);const len=idx%2===0?1.05:.78;const flap=part(pivot,new THREE.BoxGeometry(.24,len,.04),blueArmorMat,0,-len*.5,0);flap.rotation.x=.18;const edge=part(pivot,new THREE.BoxGeometry(.26,.06,.05),goldMat,0,-len+.02,0);edge.rotation.x=.18;skirtFlaps.push(pivot);});
@@ -388,4 +475,3 @@ hud();
 </script>
 </body>
 </html>
-
